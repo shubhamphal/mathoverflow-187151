@@ -1,0 +1,385 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-187151"
+  description: >
+    Complete Lean 4 and Mathlib formalization resolving MathOverflow question 187151
+    ("Topological pressure for subshifts on a countable alphabet", posed by Tom Kempton on
+    November 14, 2014) in the negative across all standard regularity classes, together with a
+    matching positive coincidence theory. For two-sided subshifts X over a countable discrete
+    alphabet equipped with forbidden-word upper shifts X_n^+ and symbol-dependent-memory
+    transition lower shifts X_n^-, we prove lower-limit presentation invariance and the
+    half-variational bound, establish topological entropy divergence (log 2 versus +infty) and
+    realization of the entire finite gap cone {(alpha, beta) in R^2 : alpha <= beta} by bounded
+    two-cylinder Holder potentials on a topologically mixing spacing shift X_ren, prove a
+    non-compact Misiurewicz-Prokhorov upper variational principle and a hereditary seven-way
+    coincidence theorem with equilibrium states for strongly one-symbol summable local-Holder
+    potentials, construct a topologically mixing non-hereditary 3-adic cascade shift X_cas with
+    one-symbol locally constant strongly exponentially summable potentials phi_A separating
+    P^- <= log(5/2) from P^+ >= (2/3)*A - 5/6 with arbitrarily large finite gaps, and prove the
+    exact one-symbol summability dichotomy, power-decay phase transition at s = 1, and strict
+    past dependence of conditioned future pressure on X_ren.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "math.PR"
+  msc2020:
+    - "37D35"
+    - "37B10"
+    - "28D20"
+    - "37A35"
+
+sources:
+  - title: "Upper and Lower Approximation Limits for Topological Pressure on Countable-Alphabet Subshifts"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_187151.pdf"
+    relationship: "other"
+    note: >
+      Accompanying self-contained 25-page AMS paper (LaTeX source at
+      paper/mathoverflow_187151.tex) giving complete proofs of Theorems 2.1-6.4 and resolving
+      MathOverflow question 187151: general approximation hierarchy and presentation invariance,
+      entropy divergence and full finite gap cone on X_ren, Misiurewicz-Prokhorov upper
+      variational principle and hereditary seven-way coincidence, arbitrarily large finite gaps
+      for one-symbol locally constant strongly exponentially summable potentials on X_cas, and
+      one-symbol summability dichotomy, power-decay phase transition, and past dependence.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Topological pressure for subshifts on a countable alphabet"
+    authors:
+      - "Tom Kempton"
+    type: "web"
+    location: "https://mathoverflow.net/questions/187151"
+    relationship: "background"
+    note: >
+      MathOverflow question 187151 (posed November 14, 2014), asking whether the lower limit of
+      compact transition-approximant pressures and the upper limit of countable forbidden-word
+      SFT Gurevich pressures agree for general countable-alphabet subshifts and regular
+      potentials, and when the resulting quantity captures thermodynamic behavior.
+  - title: "Approximating subshifts from below"
+    authors:
+      - "Tom Kempton"
+    type: "web"
+    location: "https://mathoverflow.net/questions/186812"
+    relationship: "background"
+    note: >
+      Companion MathOverflow question 186812 (posed November 11, 2014) on approximating general
+      subshifts from below by increasing shifts of finite type.
+  - title: "Thermodynamic formalism for countable Markov shifts"
+    authors:
+      - "O. M. Sarig"
+    type: "paper"
+    location: "https://doi.org/10.1017/S0143385799146820"
+    relationship: "background"
+    note: >
+      Ergodic Theory and Dynamical Systems 19 (1999), no. 6, 1565-1593; background on Gurevich
+      pressure, finite-state inner approximation, and the variational principle for topologically
+      mixing countable Markov shifts.
+  - title: "Subshifts of quasi-finite type"
+    authors:
+      - "J. Buzzi"
+    type: "paper"
+    location: "https://doi.org/10.1007/s00222-004-0392-1"
+    relationship: "background"
+    note: >
+      Inventiones Mathematicae 159 (2005), no. 2, 369-406; background on countable-alphabet
+      subshifts beyond countable Markov shifts and transition-memory structures.
+  - title: "Gibbs states on the symbolic space over an infinite alphabet"
+    authors:
+      - "R. D. Mauldin"
+      - "M. Urbanski"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF02773377"
+    relationship: "background"
+    note: >
+      Israel Journal of Mathematics 125 (2001), 93-130; background on exponential summability
+      and thermodynamic formalism over countable discrete alphabets.
+
+status:
+  scope: >
+    Complete proofs of all 24 exported theorems (Theorems 2.1-6.4) in namespace
+    Mathoverflow187151, together with all 59 supporting public definitions and inductive types:
+    subshift and presentation hierarchy, lower-limit invariance, half-variational bound, spacing
+    shift X_ren unbounded memory, loop count, k-nacci lower entropy, entropy disproof, bounded
+    two-cylinder diagonal potentials and full finite gap cone {(alpha, beta) : alpha <= beta},
+    non-compact Misiurewicz-Prokhorov upper variational principle, hereditary seven-way
+    coincidence and var_1 automatic summability on X_ren, 3-adic cascade shift X_cas one-symbol
+    strongly exponentially summable disproof and arbitrarily large finite gaps, one-symbol
+    summability dichotomy, power-decay phase transition at s = 1, past dependence of conditioned
+    future pressure, and standalone negative resolution theorem mathoverflow_187151.
+  completeness: "complete"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind proving and verification pipeline"
+      tool_setup: >
+        Gemini system performing proof construction, Lean 4 formalization against Mathlib, kernel
+        and axiom verification, comparator checking, and AMS paper preparation.
+      scope: >
+        Forbidden-word and symbol-dependent-memory transition approximation framework, spacing
+        shift X_ren entropy divergence and bounded two-cylinder full finite gap cone, non-compact
+        Misiurewicz-Prokhorov upper variational principle and hereditary seven-way coincidence,
+        non-hereditary 3-adic cascade shift X_cas one-symbol strongly exponentially summable
+        disproof, one-symbol summability dichotomy, power-decay phase transition at s = 1, past
+        dependence of conditioned future pressure, Lean 4 formalization in Mathoverflow187151.lean,
+        and companion paper paper/mathoverflow_187151.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >
+    Verified statement fidelity of all 59 public definitions and all 24 exported theorems against
+    MathOverflow question 187151, checked zero-sorry zero-warning and standard-axiom-only
+    compilation under mathlibStandardSet linters at default heartbeat budget, verified
+    Challenge.lean against Solution.lean with the official Lean comparator, and checked
+    declaration, numerical, and proof alignment with paper/mathoverflow_187151.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - "Mathoverflow187151"
+
+alignment:
+  definitions:
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.shift"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Two-sided left shift (shift x)_j = x_{j+1} on Z -> alpha."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.IsSubshift"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Closed two-sided shift-invariant subset X of Z -> alpha."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.IsForbiddenPresentation"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Forbidden-word presentation F of X defining decreasing countable shifts of finite type upperShift F n intersecting in X."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.upperShift"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "n-th upper shift of finite type avoiding the first n forbidden words F(0), ..., F(n-1)."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.IsTransitionPresentation"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Transition-list presentation (T, N) of X with symbol-dependent memory N : alpha -> Nat defining increasing compact finite-alphabet shifts of finite type lowerShift T n inside X."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.lowerShift"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "n-th lower shift of finite type built from the first n allowed transitions T(0), ..., T(n-1)."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.IsHereditaryAt"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Hereditary finite-alphabet clamping property along A_0 subseteq A_1 subseteq ... exhausting alpha."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.IsLocallyHolder"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Local Holder continuity of a potential phi : (Z -> alpha) -> R."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.IsStronglyOneSummable"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Strong one-symbol exponential summability: phi(x) <= s(x_0) with sum_a exp(t * s(a)) < +infty for some t in (0, 1)."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.topPressure"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Word topological pressure P_top(Y, phi) via exponential growth rate of finite-word partition sums in EReal."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.gurevichPressure"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Gurevich loop pressure P_G(Y, phi) = sup_a P_G(Y, phi, a) over periodic points rooted at symbol a."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.returnGurevichPressure"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "First-return Gurevich pressure over periodic orbits making a single visit to the root symbol."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.conditionedFuturePressure"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Past-conditioned future pressure along a fixed left-infinite past in X."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.variationalPressure"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Variational pressure sup_mu (h_mu(sigma) + integral phi d mu) over shift-invariant Borel probability measures supported on X with integrable potential."
+    - source: "Section 2.1"
+      lean: "Mathoverflow187151.IsEquilibriumState"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Shift-invariant probability measure supported on X attaining finite variational pressure."
+    - source: "Section 3.1"
+      lean: "Mathoverflow187151.renewalShift"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Topologically mixing unbounded-memory spacing subshift X_ren subseteq Nat^Z."
+    - source: "Section 3.2"
+      lean: "Mathoverflow187151.diagPotential"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Three-parameter bounded two-cylinder diagonal potential phi_{c, gamma, B} on Nat^Z realizing the full finite gap cone."
+    - source: "Section 6.1"
+      lean: "Mathoverflow187151.powerDecayPotential"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "One-symbol power-decay potential Phi_s on Nat^Z exhibiting the s = 1 phase transition on X_ren."
+    - source: "Section 5.1"
+      lean: "Mathoverflow187151.cascadeShift"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Topologically mixing non-hereditary 3-adic multiscale subshift X_cas over CascadeSym."
+    - source: "Section 5.2"
+      lean: "Mathoverflow187151.cascadePotential"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "One-symbol locally constant strongly exponentially summable potential phi_A on X_cas separating P^- and P^+."
+  statements:
+    - source: "Theorem 2.1"
+      lean: "Mathoverflow187151.subshift_of_presentations"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Every upperShift F n and lowerShift T n is a subshift, lowerShift T n is compact, X is a subshift whenever F is a forbidden presentation, and the monotone approximation inclusions hold."
+    - source: "Theorem 2.2"
+      lean: "Mathoverflow187151.pressure_approximation_inequalities"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Universal monotonicity, convergence, and sandwich inequalities linking P^-, P_G(X, phi), P_G^ret(X, phi), P_top(X, phi), P^+(X, F, phi), and inf_n P_top(upperShift F n, phi)."
+    - source: "Theorem 2.3"
+      lean: "Mathoverflow187151.lower_limit_presentation_invariance"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Intrinsic invariance of the lower approximation limit P^-(X, T, phi) across all transition presentations (T, N) of X."
+    - source: "Theorem 2.4"
+      lean: "Mathoverflow187151.variational_le_topPressure"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "General half-variational upper bound P_var(X, phi) <= P_top(X, phi) and P_var(X, phi) <= inf_n P_top(upperShift F n, phi) via finite-support Jensen inequality."
+    - source: "Theorem 3.1"
+      lean: "Mathoverflow187151.renewalShift_presentations_and_mixing"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Explicit forbidden presentation, symbol-dependent transition presentation, strong transition mixing, topological mixing, and hereditary clamping of the spacing shift X_ren."
+    - source: "Theorem 3.2"
+      lean: "Mathoverflow187151.renewalShift_not_bounded_memory"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "X_ren admits no transition presentation with uniformly bounded memory N(a) <= M."
+    - source: "Theorem 3.3"
+      lean: "Mathoverflow187151.renewalShift_loop_count"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Exact 2^{L-1} count of 0-rooted L-periodic orbits in X_ren and exact topological entropies P_G(X_ren, 0) = log 2 and P_top(X_ren, 0) = +infty."
+    - source: "Theorem 3.4"
+      lean: "Mathoverflow187151.renewalShift_knacci_lower_entropy"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Unique k-nacci growth rate lambda_M in (1, 2) of the finite-memory truncation renewalTrunc M with P_G = P_top = log lambda_M converging up to log 2."
+    - source: "Theorem 3.5"
+      lean: "Mathoverflow187151.renewalShift_entropy_disproof"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Topological entropy separation on X_ren: P^-(X_ren, T, 0) = P_G(X_ren, 0) = log 2 for every transition presentation versus P_G(upperShift F n, 0) = +infty for every n in every forbidden presentation."
+    - source: "Theorem 3.6"
+      lean: "Mathoverflow187151.diagPotential_regularity_and_fullShift_bound"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Two-cylinder Holder continuity, uniform upper bound, and exact full-shift pressure max(B, c + log(1 + exp(-gamma)/(1 - exp(-gamma)))) of diagPotential c gamma B."
+    - source: "Theorem 3.7"
+      lean: "Mathoverflow187151.renewalShift_diagPotential_partition"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Exact 0-rooted L-loop partition function exp(L * c) * (1 + exp(-gamma))^{L-1} of diagPotential c gamma B on X_ren."
+    - source: "Theorem 3.8"
+      lean: "Mathoverflow187151.renewalShift_diagPotential_lower_limit"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Exact lower limit P^-(X_ren, T, phi_{c, gamma, B}) = P_G(X_ren, phi_{c, gamma, B}) = c + log(1 + exp(-gamma)) across all transition presentations of X_ren."
+    - source: "Theorem 3.9"
+      lean: "Mathoverflow187151.renewalShift_diagPotential_upper_limit"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Exact finite cylinder-independent upper limit P^+(X_ren, F_ren, phi_{c, gamma, B}) = max(B, c + log(1 + exp(-gamma))) with strict finite gap whenever B > c + log(1 + exp(-gamma))."
+    - source: "Theorem 3.10"
+      lean: "Mathoverflow187151.renewalShift_realizes_full_finite_gap_cone"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Realization of every pair (alpha, beta) in R^2 with alpha <= beta as (P^-, P^+) of a bounded two-cylinder Holder potential on X_ren with finite cylinder-independent upper Gurevich pressures."
+    - source: "Theorem 4.1"
+      lean: "Mathoverflow187151.upper_variational_principle"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Non-compact Misiurewicz-Prokhorov upper variational principle P_var(X, phi) = P_top(X, phi) = inf_n P_top(upperShift F n, phi) < +infty and equilibrium-state existence for strongly one-symbol summable potentials with uniform vanishing variation."
+    - source: "Theorem 4.2"
+      lean: "Mathoverflow187151.hereditary_seven_way_coincidence"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Seven-way thermodynamic coincidence P^- = sup_n P_G(lowerShift T n, phi) = P_G = P_top = P^+ = inf_n P_top(upperShift F n, phi) = P_var < +infty and equilibrium-state existence on hereditary strongly transition-mixing subshifts."
+    - source: "Theorem 4.3"
+      lean: "Mathoverflow187151.renewalShift_var1_finite_coincidence"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Automatic one-symbol summability and seven-way coincidence on X_ren for every local-Holder potential with var_1(phi) < +infty and finite upper Gurevich pressure at a single stage n_0."
+    - source: "Theorem 5.1"
+      lean: "Mathoverflow187151.cascadeShift_presentations_and_mixing"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Explicit forbidden presentation, symbol-dependent transition presentation, and topological mixing of the non-hereditary 3-adic cascade subshift X_cas."
+    - source: "Theorem 5.2"
+      lean: "Mathoverflow187151.cascadeShift_oneSymbol_summable_disproof"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "One-symbol locally constant strongly exponentially summable pressure separation on X_cas: P^- <= log(5/2) (for A >= 2) and P_G <= log(5/2) versus P^+, P_G^ret, P_top, P_var >= (2/3)*A - 5/6 with equilibrium states and finite upper Gurevich pressures."
+    - source: "Theorem 5.3"
+      lean: "Mathoverflow187151.cascadeShift_arbitrarily_large_summable_gap"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Arbitrarily large strict finite separation P^- <= log(5/2) < log(5/2) + max(0, G) + 1 <= P^+ on X_cas across all presentations for strongly exponentially summable one-symbol potentials."
+    - source: "Theorem 6.1"
+      lean: "Mathoverflow187151.renewalShift_oneSymbol_coincidence_iff"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Exact summability dichotomy on X_ren for one-symbol potentials: P^- = P^+ if and only if sum_{a >= 0} exp(psi(a)) < +infty, with exact finite renewal equation for P^- in both regimes."
+    - source: "Theorem 6.2"
+      lean: "Mathoverflow187151.renewalShift_powerDecay_phase_transition"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Exact phase transition at s = 1 for the power-decay one-symbol potential Phi_s on X_ren between finite P^- in (0, log 2) with P^+ = +infty (0 < s <= 1) and full coincidence with an equilibrium state (s > 1)."
+    - source: "Theorem 6.3"
+      lean: "Mathoverflow187151.renewalShift_conditioned_future_past_dependence"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Strict past dependence of conditioned future pressure on X_ren for diagPotential 0 1 B (B > log(1 + exp(-1))): log(1 + exp(-1)) on bounded pasts versus max(B, log(1 + exp(-1))) on unbounded staircase pasts."
+    - source: "Theorem 6.4"
+      lean: "Mathoverflow187151.mathoverflow_187151"
+      module: "Mathoverflow187151"
+      status: "exact"
+      note: "Standalone negative resolution of MathOverflow question 187151 via (X_cas, phi_3), exhibiting a topologically mixing countable-alphabet subshift and a one-symbol locally constant strongly exponentially summable potential with finite strictly unequal lower and upper pressure limits."

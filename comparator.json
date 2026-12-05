@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow187151.subshift_of_presentations",
+    "Mathoverflow187151.pressure_approximation_inequalities",
+    "Mathoverflow187151.lower_limit_presentation_invariance",
+    "Mathoverflow187151.variational_le_topPressure",
+    "Mathoverflow187151.renewalShift_presentations_and_mixing",
+    "Mathoverflow187151.renewalShift_not_bounded_memory",
+    "Mathoverflow187151.renewalShift_loop_count",
+    "Mathoverflow187151.renewalShift_knacci_lower_entropy",
+    "Mathoverflow187151.renewalShift_entropy_disproof",
+    "Mathoverflow187151.diagPotential_regularity_and_fullShift_bound",
+    "Mathoverflow187151.renewalShift_diagPotential_partition",
+    "Mathoverflow187151.renewalShift_diagPotential_lower_limit",
+    "Mathoverflow187151.renewalShift_diagPotential_upper_limit",
+    "Mathoverflow187151.renewalShift_realizes_full_finite_gap_cone",
+    "Mathoverflow187151.upper_variational_principle",
+    "Mathoverflow187151.hereditary_seven_way_coincidence",
+    "Mathoverflow187151.renewalShift_var1_finite_coincidence",
+    "Mathoverflow187151.cascadeShift_presentations_and_mixing",
+    "Mathoverflow187151.cascadeShift_oneSymbol_summable_disproof",
+    "Mathoverflow187151.cascadeShift_arbitrarily_large_summable_gap",
+    "Mathoverflow187151.renewalShift_oneSymbol_coincidence_iff",
+    "Mathoverflow187151.renewalShift_powerDecay_phase_transition",
+    "Mathoverflow187151.renewalShift_conditioned_future_past_dependence",
+    "Mathoverflow187151.mathoverflow_187151"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

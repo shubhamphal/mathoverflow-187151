@@ -1,0 +1,953 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false,hypertexnames=false]{hyperref}
+\raggedbottom
+
+\newcommand{\leandecl}[1]{{\small\ttfamily #1}}
+
+\allowdisplaybreaks[1]
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+\title[Topological Pressure on Countable-Alphabet Subshifts]{Upper and Lower Approximation Limits for Topological\\Pressure on Countable-Alphabet Subshifts}
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+\subjclass[2020]{Primary 37D35, 37B10; Secondary 28D20, 37A35}
+\keywords{Thermodynamic formalism, countable-alphabet subshifts, Gurevich pressure, variational principle, equilibrium states, subshifts of quasi-finite type, hereditary subshifts, phase transitions}
+
+\begin{document}
+
+\begin{abstract}
+We resolve a question of Tom Kempton (MathOverflow question 187151, November 2014) on the definition of topological pressure for general two-sided subshifts $X \subseteq \mathcal{A}^{\mathbb{Z}}$ over a countable discrete alphabet $\mathcal{A}$. Given a forbidden-word presentation defining decreasing countable-alphabet shifts of finite type $X_n^{+} \downarrow X$ and a transition-list presentation with symbol-dependent memory $N : \mathcal{A} \to \mathbb{N}$ defining increasing compact finite-alphabet shifts of finite type $X_n^{-} \uparrow$ inside $X$, Kempton asked whether, for regular potentials $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$, the lower limit $P^{-}(X, \varphi) = \lim_{n \to \infty} P_{\mathrm{top}}(X_n^{-}, \varphi)$ coincides with the upper limit $P^{+}(X, \varphi) = \lim_{n \to \infty} P_G(X_n^{+}, \varphi)$ of Gurevich pressures, and when the resulting quantity captures thermodynamic behavior.
+
+We show that the answer is negative in every natural regularity regime, including locally constant one-symbol strongly exponentially summable potentials with finite cylinder-independent upper Gurevich pressures, and we prove a sharp positive coincidence theory delineating the exact boundary of the obstruction. First, on a topologically mixing unbounded-memory spacing shift $X_{\mathrm{ren}} \subseteq \mathbb{N}^{\mathbb{Z}}$, topological entropy ($\varphi = 0$) satisfies $P^{-}(X_{\mathrm{ren}}, 0) = P_G(X_{\mathrm{ren}}, 0) = \log 2$ (via $k$-nacci finite-memory truncations) while $P_G(X_n^{+}, 0) = +\infty$ for all $n$ in every forbidden-word presentation, and a three-parameter family of bounded two-cylinder potentials realizes the entire finite gap cone $\{(\alpha, \beta) \in \mathbb{R}^2 : \alpha \le \beta\}$ as $(P^{-}(X_{\mathrm{ren}}, \varphi), P^{+}(X_{\mathrm{ren}}, \varphi))$ with finite cylinder-independent upper Gurevich pressures. Second, on a topologically mixing non-hereditary $3$-adic multiscale shift $X_{\mathrm{cas}}$ equipped with a one-symbol locally constant strongly exponentially summable potential $\varphi_A$ ($A > 0$), every transition presentation obeys $P^{-}(X_{\mathrm{cas}}, \varphi_A) \le \log(5/2)$ (for $A \ge 2$) and $P_G(X_{\mathrm{cas}}, \varphi_A) \le \log(5/2)$, whereas every forbidden-word presentation obeys $P^{+}(X_{\mathrm{cas}}, \varphi_A) \ge \frac{2}{3} A - \frac{5}{6}$, producing strict finite gaps for all $A \ge 3$ and arbitrarily large finite gaps as $A \to +\infty$, with the intrinsic return pressure, topological pressure, variational pressure, and an equilibrium state all lying above $\frac{2}{3} A - \frac{5}{6}$. Third, we establish a general upper variational principle $\inf_n P_{\mathrm{top}}(X_n^{+}, \varphi) = P_{\mathrm{top}}(X, \varphi) = P_{\mathrm{var}}(X, \varphi) < +\infty$ with existence of equilibrium states for every countable-alphabet subshift under strong one-symbol exponential summability and uniform vanishing variation, and a seven-way coincidence theorem $P^{-}(X, \varphi) = P^{+}(X, \varphi) = P_G(X, \varphi) = P_G^{\mathrm{ret}}(X, \varphi) = P_{\mathrm{top}}(X, \varphi) = P_{\mathrm{var}}(X, \varphi)$ when $X$ is strongly transition mixing and hereditary at a distinguished symbol and $\varphi$ is locally H\"older and strongly one-symbol summable. Finally, on $X_{\mathrm{ren}}$ we prove that for every bounded-above one-symbol potential $\psi(x_0)$, equality $P^{-} = P^{+}$ holds if and only if $\sum_{a=0}^{\infty} e^{\psi(a)} < +\infty$, derive the resulting phase transition at $s = 1$ for $\psi_s(a) = -s \log(1 + a)$ ($a \ge 1$), and show that past-conditioned future entropy jumps between $+\infty$ and $\log 2$ on valid histories in $X_{\mathrm{ren}}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background and formulation of the problem}
+
+For a compact subshift $X$ over a finite alphabet, the classical thermodynamic formalism of Bowen \cite{r1}, Ruelle \cite{r17}, and Walters \cite{r23}, \cite{r24} characterizes the topological pressure $P_{\mathrm{top}}(X, \varphi)$ of a continuous potential $\varphi : X \to \mathbb{R}$ simultaneously as the exponential growth rate of finite-word partition functions, as the variational supremum $\sup_{\mu} (h_{\mu}(\sigma) + \int \varphi \, d\mu)$ over shift-invariant Borel probability measures (proved directly by Misiurewicz \cite{r15}), and, for topologically mixing shifts of finite type and H\"older potentials, as the exponential growth rate of periodic-orbit weights on any nonempty cylinder.
+
+When the alphabet $\mathcal{A}$ is countably infinite and carries the discrete topology, the full shift $\mathcal{A}^{\mathbb{Z}}$ is non-compact, the raw finite-word partition sums are infinite for $\varphi = 0$, and naive adaptations of compactness arguments fail. For topologically mixing countable-state Markov shifts (one-step shifts of finite type), Gurevich \cite{r6} introduced the periodic-loop entropy and proved that it equals the supremum of topological entropies of compact finite-state Markov subshifts; Salama \cite{r18} subsequently compared upper and lower finite-graph approximations and recurrence regimes for countable chains, and Fiebig and Fiebig \cite{r5} investigated boundary compactifications and non-Markov phenomena arising from countable-state Markov shifts. Gurevich and Savchenko \cite{r7} and Sarig \cite{r19}, \cite{r20}, \cite{r21}, \cite{r22} developed the full thermodynamic formalism of Gurevich pressure for topologically mixing countable Markov shifts and potentials of summable variations: Sarig \cite{r19} proved that Gurevich pressure is independent of the base cylinder, equals the supremum of topological pressures over compact finite-state subshifts of finite type, and satisfies the variational principle $\sup_{\mu} (h_{\mu}(\sigma) + \int \varphi \, d\mu)$; Sarig \cite{r20} and \cite{r21} analyzed phase transitions and existence of Gibbs measures; and Mauldin and Urba\'nski \cite{r13}, \cite{r14} built a parallel thermodynamic and Gibbs theory on countable-alphabet full and finitely primitive Markov shifts under exponential one-symbol summability. Applications to suspension flows, multifractal analysis of self-affine sets, non-Markov specification structures, hidden Gibbs states, and escape of entropy were developed in Kempton \cite{r10}, Falconer and Kempton \cite{r4}, Petersen \cite{r16}, Buzzi \cite{r2}, Climenhaga \cite{r3}, Iommi, Lacalle, and Yayama \cite{r8}, and Iommi, Todd, and Velozo \cite{r9}.
+
+Beyond countable Markov shifts (and bounded-memory countable shifts of finite type, which recode to one-step Markov shifts on finite blocks), a general closed shift-invariant subset $X \subseteq \mathcal{A}^{\mathbb{Z}}$ need not have uniformly bounded memory across symbols. Three days before posing the main question studied here, Tom Kempton \cite{r11} examined the approximation of general subshifts from below by finite-type subshifts using finite lists of allowed transitions whose lookback depth may depend on the incoming symbol. On November 14, 2014, Tom Kempton \cite{r12} proposed a canonical two-sided approximation scheme for defining topological pressure on an arbitrary countable-alphabet subshift $X \subseteq \mathcal{A}^{\mathbb{Z}}$:
+
+\begin{enumerate}
+
+\item \textbf{Approximation from above by countable shifts of finite type.} Enumerate a sequence $F : \mathbb{N} \to \mathcal{A}^{+}$ of nonempty forbidden words defining $X$, so that $x \in X$ if and only if no $F(i)$ occurs in $x$. Setting
+
+\begin{equation}
+X_n^{+}(F) = \{x \in \mathcal{A}^{\mathbb{Z}} : F(i) \text{ does not occur in } x
+\text{ for all } 0 \le i < n\}, \tag{1}
+\end{equation}
+
+each $X_n^{+}(F)$ is a countable-alphabet shift of finite type with bounded memory $\max_{i < n} |F(i)|$, and $X_0^{+}(F) \supseteq X_1^{+}(F) \supseteq \dots$ decreases with $\bigcap_{n=0}^{\infty} X_n^{+}(F) = X$. Consequently, the Gurevich pressures $P_G(X_n^{+}(F), \varphi)$ form a nonincreasing sequence in $[-\infty, +\infty]$ converging to
+
+\begin{equation}
+P^{+}(X, F, \varphi) = \inf_{n \in \mathbb{N}} P_G(X_n^{+}(F), \varphi)
+= \lim_{n \to \infty} P_G(X_n^{+}(F), \varphi). \tag{2}
+\end{equation}
+
+\item \textbf{Approximation from below by compact finite-alphabet shifts of finite type.} Fix a memory function $N : \mathcal{A} \to \mathbb{N}$ and enumerate a sequence $T : \mathbb{N} \to \mathcal{A}^{+} \times \mathcal{A}$ of allowed transitions $(w_i, a_i)$ with $1 \le |w_i| \le N(a_i)$ such that $x \in X$ if and only if for every $j \in \mathbb{Z}$ there exists $i \in \mathbb{N}$ with $x_{j - |w_i| \dots j - 1} = w_i$ and $x_j = a_i$. Setting
+
+\begin{equation}
+X_n^{-}(T) = \{x \in \mathcal{A}^{\mathbb{Z}} : \forall j \in \mathbb{Z},\ \exists i < n
+\text{ matching } x \text{ at } j\}, \tag{3}
+\end{equation}
+
+each $X_n^{-}(T)$ is a compact shift of finite type supported on the finite alphabet $\{a_i : i < n\}$, and $X_0^{-}(T) \subseteq X_1^{-}(T) \subseteq \dots \subseteq X$. Thus the classical topological pressures $P_{\mathrm{top}}(X_n^{-}(T), \varphi)$ form a nondecreasing sequence in $[-\infty, +\infty]$ converging to
+
+\begin{equation}
+P^{-}(X, T, \varphi) = \sup_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{-}(T), \varphi)
+= \lim_{n \to \infty} P_{\mathrm{top}}(X_n^{-}(T), \varphi). \tag{4}
+\end{equation}
+
+\end{enumerate}
+
+Notice that every closed shift-invariant $X \subseteq \mathcal{A}^{\mathbb{Z}}$ admits a forbidden presentation $F$, whereas a transition presentation $(T, N)$ with symbol-dependent lookback $N(a)$ captures precisely those subshifts in which the admissibility of placing a symbol $a$ at time $j$ is determined by the last $N(a)$ coordinates; when $\sup_{a \in \mathcal{A}} N(a) = +\infty$, the memory diverges along the alphabet even though every individual symbol has finite lookback.
+
+Tom Kempton \cite{r12} asked whether $P^{-}(X, T, \varphi) = P^{+}(X, F, \varphi)$ holds for topologically mixing subshifts $X$ and regular (continuous, locally H\"older, bounded-above) potentials $\varphi$, and under what hypotheses the common value enjoys good thermodynamic properties (variational principle, equilibrium states, and agreement with intrinsic periodic-loop and word pressures). In comments on \cite{r12}, Barbara Schapira and Tom Kempton also noted the alternative route of defining pressure by fixing a past ray $(\dots, x_{-1}, x_0)$ and measuring the exponential growth of admissible future extensions $(x_1, \dots, x_L)$, raising the question of sensitivity to the chosen past, alongside Omri Sarig's first-return loop formulation of Gurevich pressure \cite{r19}.
+
+\subsection{Summary of main results}
+
+We give a complete negative resolution of Kempton's coincidence question across every natural regularity class, together with a complete positive variational and coincidence theory that explains each mechanism of failure and proves its sharpness. Throughout, we distinguish six pressure quantities in $\overline{\mathbb{R}} = [-\infty, +\infty]$: the lower topological and lower Gurevich limits $\sup_n P_{\mathrm{top}}(X_n^{-}, \varphi)$ and $\sup_n P_G(X_n^{-}, \varphi)$, the intrinsic periodic Gurevich pressure $P_G(X, \varphi)$, the intrinsic return-word Gurevich pressure $P_G^{\mathrm{ret}}(X, \varphi)$, the intrinsic word topological pressure $P_{\mathrm{top}}(X, \varphi)$, the upper Gurevich and upper topological limits $\inf_n P_G(X_n^{+}, \varphi)$ and $\inf_n P_{\mathrm{top}}(X_n^{+}, \varphi)$, and the variational pressure $P_{\mathrm{var}}(X, \varphi)$, in addition to the past-conditioned future pressure $P_{\mathrm{fut}}(X, \varphi, x)$.
+
+Our contributions divide into five parts, corresponding directly to the twenty-four theorems in the accompanying Lean 4 formalization \leandecl{Mathoverflow187151}:
+
+\begin{enumerate}
+
+\item \textbf{General approximation hierarchy, presentation invariance, and half-variational inequality (Section 2).} We prove that any subshift carrying $(F, T, N)$ is closed and shift-invariant with closed antitone upper shifts $X_n^{+}(F) \downarrow X$ and compact monotone lower shifts $X_n^{-}(T) \subseteq X$ (Theorem 2.1); establish the universal sandwich chain linking all lower, intrinsic, return, and upper pressures (Theorem 2.2); prove that both $\sup_n P_{\mathrm{top}}(X_n^{-}(T), \varphi)$ and $\sup_n P_G(X_n^{-}(T), \varphi)$ are completely independent of the choice of transition presentation $(T, N)$ because every finite-alphabet subshift of $X$ is eventually absorbed into $X_n^{-}(T)$ (Theorem 2.3); and establish for every uniformly one-symbol summable potential ($\varphi(x) \le s(x_0)$ with $\sum_{a \in \mathcal{A}} e^{s(a)} < +\infty$) that every shift-invariant probability measure $\mu$ on $X$ with $\varphi \in L^1(\mu)$ has finite Kolmogorov--Sinai entropy $h_{\mu}(\sigma)$ and satisfies $h_{\mu}(\sigma) + \int \varphi \, d\mu \le P_{\mathrm{top}}(X, \varphi)$, hence $P_{\mathrm{var}}(X, \varphi) \le P_{\mathrm{top}}(X, \varphi) < +\infty$ (Theorem 2.4).
+
+\item \textbf{Entropy divergence and realization of the entire finite gap cone on the spacing shift $X_{\mathrm{ren}}$ (Section 3).} We introduce the spacing shift
+
+\begin{equation}
+X_{\mathrm{ren}} = \{x \in \mathbb{N}^{\mathbb{Z}} : \forall j \in \mathbb{Z},\ x_j > 0
+\implies x_{j-d} = 0 \text{ for all } 1 \le d \le x_j\}, \tag{5}
+\end{equation}
+
+in which each positive symbol $a \ge 1$ requires at least $a$ immediately preceding zeros and hence has exact minimal lookback $N(a) = a$. (We emphasize a terminological distinction: unlike Sarig's one-step countable Markov renewal shift \cite{r20}, where transitions are $(0, n)$ and $(k+1, k)$ with memory $1$, the shift $X_{\mathrm{ren}}$ is a genuinely non-Markov unbounded-memory subshift in the quasi-finite-type spirit of Buzzi \cite{r2}, and cannot carry any bounded-memory transition presentation by Theorem 3.2.) We prove that $X_{\mathrm{ren}}$ is closed, shift-invariant, hereditary at $0$, strongly transition mixing, and topologically mixing, with every upper shift $X_n^{+}(F_{\mathrm{ren}})$ also topologically mixing (Theorem 3.1). Using the exact loop counts $Z_L(X_{\mathrm{ren}}, 0, 1) = 2^{L-3}$ for $L \ge 3$ (Theorem 3.3) and exact $k$-nacci lower entropies $\log \lambda_M \uparrow \log 2$ on the alphabet truncations $X_{\mathrm{ren}}^{(M)}$ (Theorem 3.4), we show that for topological entropy ($\varphi = 0$), every presentation pair satisfies $P^{-}(X_{\mathrm{ren}}, T, 0) = P_G(X_{\mathrm{ren}}, 0) = \log 2$ while $P_G(X_n^{+}(F), 0) = +\infty$ for all $n$ (Theorem 3.5). Next, for the bounded two-cylinder diagonal potential
+
+\begin{equation}
+\varphi_{c, \gamma, B}(x) = \begin{cases}
+c & \text{if } x_0 = 0, \\
+c + B & \text{if } x_0 \ge 1 \text{ and } x_{-1} = x_0, \\
+c - \gamma x_0 & \text{if } x_0 \ge 1 \text{ and } x_{-1} \neq x_0
+\end{cases} \qquad (\gamma > 0), \tag{6}
+\end{equation}
+
+the diagonal clause $x_{-1} = x_0 \ge 1$ is strictly forbidden on $X_{\mathrm{ren}}$ (and hence on every lower shift $X_n^{-}(T) \subseteq X_{\mathrm{ren}}$), where $P^{-}(X_{\mathrm{ren}}, T, \varphi_{c, \gamma, B}) = P_G(X_{\mathrm{ren}}, \varphi_{c, \gamma, B}) = c + \log(1 + e^{-\gamma})$ (Theorems 3.7 and 3.8), whereas every upper shift $X_n^{+}(F)$ retains all constant configurations $a^{\mathbb{Z}}$ for sufficiently large $a$ and satisfies
+
+\begin{equation}
+P^{+}(X_{\mathrm{ren}}, F_{\mathrm{ren}}, \varphi_{c, \gamma, B})
+= c + \max(B, \log(1 + e^{-\gamma})), \tag{7}
+\end{equation}
+
+with every upper Gurevich pressure finite (bounded by the full-shift value in Theorem 3.6) and independent of the base cylinder (Theorem 3.9). Solving for $(c, \gamma, B)$ yields our cone realization theorem (Theorem 3.10): every ordered pair $(\alpha, \beta) \in \mathbb{R}^2$ with $\alpha \le \beta$ is realized as $(P^{-}, P^{+})$ on $X_{\mathrm{ren}}$ by a continuous, bounded-above, two-cylinder H\"older potential with finite full-shift and cylinder-independent upper Gurevich pressures. The upper limit $c + \max(B, \log(1 + e^{-\gamma}))$ is strictly larger than the lower limit whenever $B > \log(1 + e^{-\gamma})$, driven by mass escaping to infinity along constant orbits $a^{\mathbb{Z}}$ outside $X_{\mathrm{ren}}$ (compare \cite{r9}).
+
+\item \textbf{General upper variational principle and hereditary seven-way coincidence (Section 4).} Notice that $\varphi_{c, \gamma, B}$ has finite second variation $\mathrm{var}_2 = 0$, whereas its first variation $\mathrm{var}_1(\varphi_{c, \gamma, B}) = \sup_{x_0 = y_0} |\varphi(x) - \varphi(y)|$ is infinite because $B - (-\gamma a) \to +\infty$ as $a \to \infty$. A natural attempt to rescue Kempton's conjecture is therefore to impose local H\"older continuity starting at $k = 0$ (uniform finiteness of $\mathrm{var}_1$, as in Sarig \cite{r19} and Mauldin and Urba\'nski \cite{r13}) together with strong one-symbol exponential summability: $\varphi(x) \le s(x_0)$ with $\sum_{a \in \mathcal{A}} e^{t s(a)} < +\infty$ for some $t \in (0, 1)$. Under strong one-symbol summability and uniform vanishing variation alone, we prove (Theorem 4.1) that for {\itshape every} countable-alphabet subshift $X$ and {\itshape every} forbidden presentation $F$,
+
+\begin{equation}
+\lim_{n \to \infty} P_{\mathrm{top}}(X_n^{+}(F), \varphi)
+= \inf_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{+}(F), \varphi)
+= P_{\mathrm{top}}(X, \varphi) = P_{\mathrm{var}}(X, \varphi) < +\infty, \tag{8}
+\end{equation}
+
+and an equilibrium state $\mu$ on $X$ exists whenever $P_{\mathrm{var}}(X, \varphi) > -\infty$. The proof combines a non-compact Misiurewicz empirical-measure construction with exponential-tail tightness, Prokhorov's theorem on $\mathcal{A}^{\mathbb{Z}}$, upper semicontinuity of finite-projection entropy plus a uniform tail-entropy bound controlled by the residual series $\sum_{a \notin B} e^{t s(a)}$, and a dominated upper-semicontinuity estimate for $\int \varphi \, d\mu_n$. We then prove (Theorem 4.2) that if $X$ is also strongly transition mixing and {\itshape hereditary} at a symbol $a_0 \in \mathcal{A}$ (clamping all symbols outside any finite set $A \ni a_0$ to $a_0$ preserves $X$), and $\varphi$ is locally H\"older and strongly one-symbol summable, then all seven pressures coincide with $P_{\mathrm{var}}(X, \varphi)$: lower topological, lower Gurevich, upper Gurevich, upper topological, intrinsic Gurevich, intrinsic return Gurevich, and intrinsic word pressure. Applying Theorem 4.2 to $X_{\mathrm{ren}}$ shows that no locally H\"older potential on $X_{\mathrm{ren}}$ whose scaled upper Gurevich pressure $P_G(X_{n_0}^{+}(F), t \varphi)$ is finite for some $t \in (0, 1)$ can separate $P^{-}$ from $P^{+}$ (Theorem 4.3): any locally H\"older finite-pressure counterexample {\itshape must} violate heredity.
+
+\item \textbf{One-symbol locally constant strongly summable disproof on the $3$-adic cascade shift $X_{\mathrm{cas}}$ (Section 5).} Guided by Theorem 4.2, we construct the non-hereditary countable-alphabet subshift $X_{\mathrm{cas}} \subseteq \mathcal{A}_{\mathrm{cas}}^{\mathbb{Z}}$ on $\mathcal{A}_{\mathrm{cas}} = \{\mathtt{0}, \mathtt{1}\} \cup \{\ell_m : m \in \mathbb{N}\}$, where each level symbol $\ell_m$ has lookback $N(\ell_m) = 3^{m+2}$ and requires its preceding window of length $3^{m+2}$ either (i) to contain some strictly higher level $\ell_r$ ($r \ge m+1$) or (ii) to pay a penalty of at least $3^{m+1}$ occurrences of $\mathtt{0}$. Because clause (ii) allows any symbol $\ell_m$ to be validated by preceding copies of $\mathtt{0}$ alone, and $\mathtt{0}, \mathtt{1}$ have memory $1$ with unrestricted predecessors, $X_{\mathrm{cas}}$ and all its canonical upper shifts are topologically mixing, $X_{\mathrm{cas}}$ is strongly transition mixing, and $X_{\mathrm{cas}}$ does not possess bounded memory (Theorem 5.1). Define the one-symbol locally constant potential
+
+\begin{equation}
+\varphi_A(x) = \begin{cases}
+-10 A & \text{if } x_0 = \mathtt{0}, \\
+0 & \text{if } x_0 = \mathtt{1}, \\
+A & \text{if } x_0 = \ell_0, \\
+-(m + 2) & \text{if } x_0 = \ell_{m+1}
+\end{cases} \qquad (A > 0). \tag{9}
+\end{equation}
+
+Then $\varphi_A$ has $\mathrm{var}_1(\varphi_A) = 0$ (hence is locally H\"older for every $\theta \in (0, 1)$), is bounded above by $A$, and is strongly one-symbol summable (take $t = 1/2$, since $\sum_{m=1}^{\infty} e^{-(m+1)/2} < +\infty$). On any finite-alphabet lower shift $X_n^{-}(T)$, however, a maximal level $M$ bounds all symbols present; without $\ell_r$ for $r \ge M$, every cascade validating occurrences of $\ell_0$ must terminate in clause-(ii) windows of density $\ge 1/3$ of $\mathtt{0}$. A discrete one-dimensional Vitali covering lemma on intervals of lengths $3^{m+2}$ ($0 \le m < M$) proves that in every length-$L$ word of the level-$M$ truncation, $\#\{j < L : x_j = \ell_0\} \le 2 \cdot 3^{M+1} + 9 \, \#\{j < L : x_j = \mathtt{0}\}$. The $-10 A$ penalty on $\mathtt{0}$ therefore more than cancels the $+A$ reward on $\ell_0$ on every lower shift (and on every individual periodic orbit of $X_{\mathrm{cas}}$, which uses only finitely many symbols), forcing
+
+\begin{equation}
+P^{-}(X_{\mathrm{cas}}, T, \varphi_A) \le \log(5/2) \quad \text{and} \quad
+P_G(X_{\mathrm{cas}}, \varphi_A) \le \log(5/2) \qquad (A \ge 2) \tag{10}
+\end{equation}
+
+(and $\le \log(7/2)$ for $0 < A < 2$). Conversely, the full shift $X_{\mathrm{cas}}$ contains the non-periodic $3$-adic ruler orbit $x^{\mathrm{cas}}_j = \ell_{v_3(|2j+1|)}$, in which {\itshape zero} penalty symbols $\mathtt{0}$ ever appear and two-thirds of all coordinates equal $\ell_0$ ($v_3(|2j+1|) = 0$), while levels $\ell_m$ ($m \ge 1$) have density $2 \cdot 3^{-m-1}$ and contribute $-\sum_{m=1}^{\infty} 2 (m+1) 3^{-m-1} = -5/6$. Periodic $3$-adic surrogates on $X_n^{+}(F)$ and return blocks on $X^{\mathrm{cas}}$ yield
+
+\begin{equation}
+\frac{2}{3} A - \frac{5}{6} \le P_G^{\mathrm{ret}}(X_{\mathrm{cas}}, \varphi_A)
+\le P_{\mathrm{var}}(X_{\mathrm{cas}}, \varphi_A)
+= P_{\mathrm{top}}(X_{\mathrm{cas}}, \varphi_A) < +\infty \tag{11}
+\end{equation}
+
+and $\frac{2}{3} A - \frac{5}{6} \le P^{+}(X_{\mathrm{cas}}, F, \varphi_A)$ for every forbidden presentation $F$, together with existence of an equilibrium state on $X_{\mathrm{cas}}$ and exact cylinder-independence and finiteness of $P_G(X_n^{+}(F_{\mathrm{cas}}), \varphi_A)$ for all $n$ (Theorem 5.2). Thus $P^{-} < P^{+}$ for every $A \ge 3$, the gap exceeds any prescribed $G \in \mathbb{R}$ as $A \to +\infty$ (Theorem 5.3), and the standalone refutation of Kempton's question follows already at $A = 3$ where $\log(5/2) < 1 < 7/6 = \frac{2}{3}(3) - \frac{5}{6}$ (Theorem 6.4). Strikingly, (10) and (11) also separate the two intrinsic loop pressures on $X_{\mathrm{cas}}$ itself: $P_G(X_{\mathrm{cas}}, \varphi_A) \le \log(5/2) < \frac{2}{3} A - \frac{5}{6} \le P_G^{\mathrm{ret}}(X_{\mathrm{cas}}, \varphi_A)$, because periodic orbits are trapped in finite subalphabets whereas return words to $\ell_0$ can reach arbitrarily high levels $\ell_m$ as the return time $L = 3^{M+1}$ grows.
+
+\item \textbf{Sharp one-symbol dichotomy, power-decay phase transition, and conditioned future-pressure instability (Section 6).} Returning to the hereditary spacing shift $X_{\mathrm{ren}}$, we remove the fractional exponent $t \in (0, 1)$ of Theorem 4.2 for general bounded-above one-symbol potentials $\varphi(x) = \psi(x_0)$ by a direct first-large-symbol renewal decomposition on upper shifts, proving the exact equivalence (Theorem 6.1)
+
+\begin{equation}
+P^{-}(X_{\mathrm{ren}}, T, \psi) = P^{+}(X_{\mathrm{ren}}, F_{\mathrm{ren}}, \psi)
+\iff \sum_{a=0}^{\infty} e^{\psi(a)} < +\infty. \tag{12}
+\end{equation}
+
+When the series converges, the common finite value $p \in (\psi(0), +\infty)$ is the unique real solution of the discrete renewal equation $e^{\psi(0) - p} + \sum_{m=0}^{\infty} e^{(m+1)\psi(0) + \psi(m+1) - (m+2)p} = 1$; when it diverges (with $\psi$ bounded above), $P^{-}(X_{\mathrm{ren}}, T, \psi) \le \sup_a \psi(a) + \log 2 < +\infty$ whereas $P_G(X_n^{+}(F), \psi) = +\infty$ for all $n$ in every forbidden presentation. Specializing to $\psi_s(0) = 0$ and $\psi_s(a) = -s \log(1 + a)$ for $a \ge 1$ ($s > 0$) yields a sharp phase transition at $s = 1$ (Theorem 6.2), with an equilibrium state for every $s > 1$ and $P^{-} < +\infty = P^{+}$ for $0 < s \le 1$. Finally, Theorem 6.3 resolves the conditioned-future comment on \cite{r12}: for $\varphi = 0$ on $X_{\mathrm{ren}}$, conditioning on the all-zero past $x = 0^{\mathbb{Z}} \in X_{\mathrm{ren}}$ yields $P_{\mathrm{fut}}(X_{\mathrm{ren}}, 0, 0^{\mathbb{Z}}) = +\infty$ (every symbol $m + 1$ can appear at time $1$ after an infinite sea of zeros), whereas conditioning on any valid past $x \in X_{\mathrm{ren}}$ with $x_0 \ge 1$ blocks all symbols exceeding $t - 1$ at future site $t \ge 1$ and yields $P_{\mathrm{fut}}(X_{\mathrm{ren}}, 0, x) = \log 2$.
+
+\end{enumerate}
+
+\section{General Framework, Approximation Hierarchy, and Half-Variational Bound}
+
+\subsection{Subshifts, presentations, and thermodynamic quantities}
+
+Let $\mathcal{A}$ be a discrete alphabet and equip $\mathcal{A}^{\mathbb{Z}}$ with the product topology and product $\sigma$-algebra. Write $\sigma : \mathcal{A}^{\mathbb{Z}} \to \mathcal{A}^{\mathbb{Z}}$ for the left shift $(\sigma x)_i = x_{i+1}$ (\leandecl{shift}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L11}). A subset $X \subseteq \mathcal{A}^{\mathbb{Z}}$ is a {\itshape subshift} (\leandecl{IsSubshift}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L14}) if $X$ is closed, nonempty, and satisfies $x \in X \iff \sigma x \in X$ for all $x$. For a finite word $w = (w_0, \dots, w_{L-1}) \in \mathcal{A}^{L}$, we say $w$ {\itshape occurs at} $j \in \mathbb{Z}$ in $x$ (\leandecl{OccursAt}) if $x_{j+i} = w_i$ for $0 \le i < L$, write $[w] = \{x : w \text{ occurs at } 0 \text{ in } x\}$ for the corresponding cylinder (\leandecl{cylinder}), and say $w$ is $X$-{\itshape admissible} (\leandecl{IsAdmissible}) if $X \cap [w] \neq \emptyset$.
+
+A {\itshape forbidden-word presentation} (\leandecl{IsForbiddenPresentation}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L34}) of $X$ is a map $F : \mathbb{N} \to \mathcal{A}^{*}$ with $F(i) \neq \varepsilon$ for all $i$ such that $x \in X$ if and only if no $F(i)$ occurs anywhere in $x$; its $n$-th {\itshape upper shift} \leandecl{upperShift F n} is $X_n^{+}(F)$ in (1). A {\itshape transition presentation} (\leandecl{IsTransitionPresentation}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L47}) of $X$ consists of $T : \mathbb{N} \to \mathcal{A}^{*} \times \mathcal{A}$ and $N : \mathcal{A} \to \mathbb{N}$ such that $1 \le |w_i| \le N(a_i)$ for every $T(i) = (w_i, a_i)$, and $x \in X$ if and only if at every $j \in \mathbb{Z}$ some $T(i)$ matches $x$ (meaning $w_i$ occurs at $j - |w_i|$ and $x_j = a_i$); its $n$-th {\itshape lower shift} \leandecl{lowerShift T n} is $X_n^{-}(T)$ in (3). We say $X$ {\itshape has bounded memory} (\leandecl{HasBoundedMemory}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L58}) if it possesses some transition presentation $(T, N)$ with $\sup_{a \in \mathcal{A}} N(a) < +\infty$.
+
+A word $w$ is {\itshape history-free after index $k_0$} with respect to $T$ (\leandecl{IsHistoryFreeAfter}) if for every $k_0 \le p < |w|$ there exists $i \in \mathbb{N}$ such that $T(i) = (u, w_p)$ has $1 \le |u| \le p$ and $u = w_{p - |u| \dots p - 1}$; that is, every transition check at position $p \ge k_0$ closes entirely inside $w$ without inspecting coordinates to the left of $w_0$. We say $(X, T)$ is {\itshape strongly transition mixing} (\leandecl{IsStronglyTransitionMixing}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L71}) if for every pair of nonempty $X$-admissible words $a, b$ there exists a bridge word $u$ such that $a u b$ is $X$-admissible and history-free after $|a|$. Standard {\itshape topological mixing} (\leandecl{IsTopologicallyMixing}) requires that for all open $U, V$ meeting $Y$ there exists $M$ such that $Y \cap U \cap \sigma^{-m}(V) \neq \emptyset$ for all $m \ge M$. Finally, for $a_0 \in \mathcal{A}$ and finite $A \subseteq \mathcal{A}$, define the clamping map $(\pi_{a_0, A} x)_j = x_j$ if $x_j \in A$ and $a_0$ otherwise (\leandecl{clampConfig}); $X$ is {\itshape hereditary at $a_0$} (\leandecl{IsHereditaryAt}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L87}) if $\pi_{a_0, A}(X) \subseteq X$ for every finite $A \ni a_0$.
+
+For a potential $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$, let $S_n \varphi(x) = \sum_{k=0}^{n-1} \varphi(\sigma^k x)$ (\leandecl{birkhoffSum}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L91}). We consider the following nested and complementary regularity conditions:
+
+\begin{itemize}
+
+\item {\itshape Local H\"older continuity} (\leandecl{IsLocallyHolder}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L96}): there exist $C > 0$
+
+\end{itemize}
+
+and $\theta \in (0, 1)$ such that $|\varphi(x) - \varphi(y)| \le C \theta^k$ whenever $x_0 = y_0$ and $x_j = y_j$ for all $|j| \le k$ (for every $k \ge 0$, so in particular $\mathrm{var}_1(\varphi) \le C$).
+
+\begin{itemize}
+
+\item {\itshape Two-cylinder H\"older continuity} (\leandecl{IsTwoCylinderHolder}): the same bound for all $k \ge 1$ (requiring agreement on $\{-1, 0, 1\}$, so $\mathrm{var}_2(\varphi) \le C \theta$ while $\mathrm{var}_1(\varphi)$ may be infinite).
+
+\item {\itshape Uniform vanishing variation} (\leandecl{HasUniformVanishingVariation}): for every $\varepsilon > 0$ there exists $K \in \mathbb{N}$ such that $x_j = y_j$ whenever $|j| \le K$ implies $|\varphi(x) - \varphi(y)| \le \varepsilon$. Both \leandecl{IsLocallyHolder} and \leandecl{IsTwoCylinderHolder} imply \leandecl{HasUniformVanishingVariation}.
+
+\item {\itshape Boundedness above} (\leandecl{IsBoundedAbove}): $\varphi(x) \le M$ for some $M \in \mathbb{R}$.
+
+\item {\itshape Uniform one-symbol summability} (\leandecl{IsUniformlyOneSummable}, see \leandecl{Mathoverflow187151.lean\#L115}): $\varphi(x) \le s(x_0)$ with $\sum_{a \in \mathcal{A}} e^{s(a)} < +\infty$.
+
+\item {\itshape Strong one-symbol summability} (\leandecl{IsStronglyOneSummable}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L120}): there exist $s : \mathcal{A} \to \mathbb{R}$ and $t \in (0, 1)$ with $\varphi(x) \le s(x_0)$ and $\sum_{a \in \mathcal{A}} e^{t s(a)} < +\infty$. Since $e^{t s(a)} \to 0$ implies $s(a) \le 0$ for all but finitely many $a$, and $e^{s(a)} \le e^{t s(a)}$ whenever $s(a) \le 0$, strong one-symbol summability implies both uniform one-symbol summability and boundedness above (with $M = \sup_a s(a) < +\infty$).
+
+\end{itemize}
+
+To handle partition functions taking values in $[0, +\infty]$ without case-splitting artifacts, we define $\mathrm{eld}(z, L) \in [-\infty, +\infty]$ (\leandecl{erealLogDiv}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L128}) by $-\infty$ if $z = 0$, $+\infty$ if $z = +\infty$, and $(\log z)/L$ (interpreted in $\overline{\mathbb{R}}$, with $r / 0 = 0$) for $0 < z < +\infty$, and define the exponential growth rate (\leandecl{growthRate}) of $Z : \mathbb{N} \to [0, +\infty]$ as $\limsup_{L \to \infty} \mathrm{eld}(Z(L), L) \in [-\infty, +\infty]$. For any $Y \subseteq \mathcal{A}^{\mathbb{Z}}$, $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$, $a \in \mathcal{A}$, $x \in \mathcal{A}^{\mathbb{Z}}$, and $L \in \mathbb{N}$, define the four partition functions (all valued in $[0, +\infty]$ via unconditional \leandecl{tsum} and \leandecl{iSup}):
+
+\begin{equation}
+\begin{aligned}
+Z_L^{\mathrm{top}}(Y, \varphi) &= \sum_{w \in \mathcal{A}^L}
+\sup \{e^{S_L \varphi(y)} : y \in Y \cap [w]\}, \\
+Z_L^{G}(Y, \varphi, a) &= \sum_{\substack{y \in Y,\ \sigma^L y = y \\ y_0 = a}} e^{S_L \varphi(y)},
+\\
+Z_L^{\mathrm{ret}}(Y, \varphi, a) &= \sum_{w \in \mathcal{A}^L}
+\sup \{e^{S_L \varphi(y)} : y \in Y \cap [w],\ y_0 = a,\ y_L = a\}, \\
+Z_L^{\mathrm{fut}}(Y, \varphi, x) &= \sum_{w \in \mathcal{A}^L}
+\sup \{e^{S_L \varphi(\sigma y)} : y \in Y,\ y_j = x_j\ (\forall j \le 0),\ y_{1 \dots L} = w\},
+\end{aligned} \tag{13}
+\end{equation}
+
+with the supremum over an empty set equal to $0$ (formalized as \leandecl{wordPartition}, \leandecl{gurevichPartition}, \leandecl{returnPartition}, and \leandecl{futurePartition}). Their respective growth rates define:
+
+\begin{itemize}
+
+\item $P_{\mathrm{top}}(Y, \varphi)$ (\leandecl{topPressure}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L148}), the growth rate of $Z_L^{\mathrm{top}}(Y, \varphi)$;
+
+\item $P_G(Y,\allowbreak \varphi,\allowbreak a)$ (written \leandecl{gurevichPressureAt}) and $P_G(Y,\allowbreak \varphi) =\allowbreak \sup_{a \in \mathcal{A}} P_G(Y,\allowbreak \varphi,\allowbreak a)$ (\leandecl{gurevichPressure}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L164});
+
+\item $P_G^{\mathrm{ret}}(Y, \varphi) = \sup_{a \in \mathcal{A}} \limsup_{L \to \infty} \frac{1}{L} \log Z_L^{\mathrm{ret}}(Y, \varphi, a)$ (\leandecl{returnGurevichPressure}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L176});
+
+\item $P_{\mathrm{fut}}(Y, \varphi, x)$ (\leandecl{conditionedFuturePressure},
+
+\end{itemize}
+
+\leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L188}), the growth rate of $Z_L^{\mathrm{fut}}(Y, \varphi, x)$.
+
+Note that for topologically mixing countable shifts of finite type (such as the upper shifts $X_n^{+}(F)$) and potentials of uniformly bounded local variation, $P_G(Y, \varphi, a)$ is independent of the nonempty cylinder $[a]$ and agrees with $P_G^{\mathrm{ret}}(Y, \varphi)$, matching Gurevich \cite{r6} and Sarig \cite{r19}; on a compact subshift $Y$ (such as the lower shifts $X_n^{-}(T)$) and continuous $\varphi$, $P_{\mathrm{top}}(Y, \varphi)$ coincides with the classical Bowen--Ruelle--Walters topological pressure \cite{r1}, \cite{r17}, \cite{r24}.
+
+On the measure-theoretic side, let $\mathcal{M}_{\sigma}^{1}(X)$ denote the set of Borel probability measures $\mu$ on $\mathcal{A}^{\mathbb{Z}}$ with $\mu(X^c) = 0$ and $\sigma_{*} \mu = \mu$ (\leandecl{IsShiftInvariantProb}). Letting $\eta(u) = -u \log u$ for $u > 0$ and $\eta(0) = 0$, the length-$L$ Shannon block entropy is $H_{\mu}(L) = \sum_{w \in \mathcal{A}^L} \eta(\mu([w])) \in [0, +\infty]$ (\leandecl{blockEntropy}), the Kolmogorov--Sinai entropy is $h_{\mu}(\sigma) = \inf_{L \ge 1} H_{\mu}(L)/L \in [0, +\infty]$ (\leandecl{ksEntropy}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L204}, which equals $\lim_{L \to \infty} H_{\mu}(L)/L$ by subadditivity whenever $H_{\mu}(1) < +\infty$ \cite{r24}), and the {\itshape variational pressure} (\leandecl{variationalPressure}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L209}) is
+
+\begin{equation}
+P_{\mathrm{var}}(X, \varphi) = \sup \left\{ h_{\mu}(\sigma) + \int \varphi \, d\mu :
+\mu \in \mathcal{M}_{\sigma}^{1}(X),\ \varphi \in L^1(\mu) \right\} \in [-\infty, +\infty]. \tag{14}
+\end{equation}
+
+A measure $\mu \in \mathcal{M}_{\sigma}^{1}(X)$ with $\varphi \in L^1(\mu)$ achieving equality in (14) is called an {\itshape equilibrium state} (\leandecl{IsEquilibriumState}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L216}).
+
+\subsection{Topological properties, sandwich inequalities, presentation invariance, and upper bound}
+
+\par\medskip\noindent\textbf{Theorem 2.1} (\leandecl{subshift\_\allowbreak{}of\_\allowbreak{}presentations}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L914}). {\itshape Let $X \subseteq \mathcal{A}^{\mathbb{Z}}$ carry a forbidden presentation $F$ and a transition presentation $(T, N)$ over a discrete alphabet $\mathcal{A}$. Then $X$ is closed and two-sidedly shift-invariant; $n \mapsto X_n^{+}(F)$ is antitone with $\bigcap_{n=0}^{\infty} X_n^{+}(F) = X$ and each $X_n^{+}(F)$ closed and shift-invariant; and $n \mapsto X_n^{-}(T)$ is monotone with $\bigcup_{n=0}^{\infty} X_n^{-}(T) \subseteq X$ and each $X_n^{-}(T)$ compact and shift-invariant.}
+
+\begin{proof}
+For any word $w$ and $j \in \mathbb{Z}$, the occurrence set $O(w, j) = \{x \in \mathcal{A}^{\mathbb{Z}} : w \text{ occurs at } j \text{ in } x\}$ is a finite intersection of clopen single-coordinate preimages and is therefore open, so $X_n^{+}(F) = \bigcap_{i < n} \bigcap_{j \in \mathbb{Z}} O(F(i), j)^c$ and $X = \bigcap_{n=0}^{\infty} X_n^{+}(F)$ are closed. Shift invariance follows from the fact that $w$ occurs at $j$ in $\sigma x$ if and only if $w$ occurs at $j + 1$ in $x$, and $T(i)$ matches $\sigma x$ at $j$ if and only if $T(i)$ matches $x$ at $j + 1$. Monotonicity and inclusion of $X_n^{-}(T)$ are immediate from the quantifier $\exists i < n$. For compactness of $X_n^{-}(T)$, let $S_n = \{a_i : i < n\}$ be the finite set of output symbols of the first $n$ transitions. If $n = 0$ then $X_0^{-}(T) = \emptyset$ is compact; otherwise $S_n^{\mathbb{Z}}$ is compact by Tychonoff's theorem, $X_n^{-}(T) \subseteq S_n^{\mathbb{Z}}$ because every $x \in X_n^{-}(T)$ and $j \in \mathbb{Z}$ satisfies $x_j = a_i \in S_n$ for some $i < n$, and at each $j \in \mathbb{Z}$ the condition $\exists i < n$ matching $x$ at $j$ is a finite union of finite intersections of closed single-coordinate sets, so $X_n^{-}(T)$ is closed inside the compact set $S_n^{\mathbb{Z}}$.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 2.2} (\leandecl{pressure\_\allowbreak{}approximation\_\allowbreak{}inequalities}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L1061}). {\itshape For every presentation pair $(F, T, N)$ of $X$ and every $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$,}
+
+\begin{equation}
+\begin{aligned}
+\sup_{n} P_G(X_n^{-}(T), \varphi) &\le \sup_{n} P_{\mathrm{top}}(X_n^{-}(T), \varphi)
+\le P_{\mathrm{top}}(X, \varphi) \le \inf_{n} P_{\mathrm{top}}(X_n^{+}(F), \varphi), \\
+\sup_{n} P_G(X_n^{-}(T), \varphi) &\le P_G(X, \varphi) \le P_G^{\mathrm{ret}}(X, \varphi)
+\le P_{\mathrm{top}}(X, \varphi), \\
+P_G(X, \varphi) &\le \inf_{n} P_G(X_n^{+}(F), \varphi) \le \inf_{n} P_{\mathrm{top}}(X_n^{+}(F),
+\varphi),
+\end{aligned} \tag{15}
+\end{equation}
+
+{\itshape and $P_{\mathrm{top}}(X_n^{-}(T), \varphi) \to \sup_n P_{\mathrm{top}}(X_n^{-}(T), \varphi)$ and $P_G(X_n^{+}(F), \varphi) \to \inf_n P_G(X_n^{+}(F), \varphi)$ in $\overline{\mathbb{R}}$ as $n \to \infty$.}
+
+\begin{proof}
+Pointwise monotonicity of $\mathrm{eld}(\cdot, L)$ shows that $Y_1 \subseteq Y_2$ implies $P_{\mathrm{top}}(Y_1, \varphi) \le P_{\mathrm{top}}(Y_2, \varphi)$ and $P_G(Y_1, \varphi) \le P_G(Y_2, \varphi)$. For any $Y$, $a \in \mathcal{A}$, and $L \ge 1$, two $L$-periodic points $y, y' \in Y$ with the same initial block $y_{0 \dots L-1} = y'_{0 \dots L-1}$ satisfy $y_j = y_{j \bmod L} = y'_{j \bmod L} = y'_j$ for all $j \in \mathbb{Z}$, so the extraction map $y \mapsto y_{0 \dots L-1} \in \mathcal{A}^L$ is injective on $\{y \in Y : \sigma^L y = y,\ y_0 = a\}$, and each such $y$ satisfies $y_L = y_0 = a$; hence $Z_L^{G}(Y, \varphi, a) \le Z_L^{\mathrm{ret}}(Y, \varphi, a) \le Z_L^{\mathrm{top}}(Y, \varphi)$ for all $L \ge 1$. Taking $\limsup_{L \to \infty}$ and $\sup_{a \in \mathcal{A}}$ gives $P_G(Y, \varphi) \le P_G^{\mathrm{ret}}(Y, \varphi) \le P_{\mathrm{top}}(Y, \varphi)$. Applying this to $X_n^{-}(T) \subseteq X \subseteq X_m^{+}(F)$ yields all inequalities in (15), and order convergence of monotone sequences in the complete linear order $\overline{\mathbb{R}}$ yields the two limits.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 2.3} (\leandecl{lower\_\allowbreak{}limit\_\allowbreak{}presentation\_\allowbreak{}invariance}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L1117}). {\itshape If $(T_1, N_1)$ and $(T_2, N_2)$ are any two transition presentations of the same subshift $X$, then for every $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$,}
+
+\begin{equation}
+\sup_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{-}(T_1), \varphi)
+= \sup_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{-}(T_2), \varphi), \qquad
+\sup_{n \in \mathbb{N}} P_G(X_n^{-}(T_1), \varphi)
+= \sup_{n \in \mathbb{N}} P_G(X_n^{-}(T_2), \varphi). \tag{16}
+\end{equation}
+
+\begin{proof}
+We prove the finite-alphabet absorption lemma: if $(T, N)$ is any transition presentation of $X$ and $Y \subseteq X$ satisfies $y_j \in A$ for all $y \in Y$ and $j \in \mathbb{Z}$, where $A \subseteq \mathcal{A}$ is finite, then $Y \subseteq X_{n_0}^{-}(T)$ for some $n_0 \in \mathbb{N}$. Indeed, set $M = \max_{a \in A} N(a)$ (with $M = 0$ if $A = \emptyset$). The set $\mathcal{P}$ of pairs $(w, a) \in \mathcal{A}^{*} \times A$ with $1 \le |w| \le M$, all letters of $w$ in $A$, and $(w, a) = T(i)$ for some $i \in \mathbb{N}$ is finite. For each $(w, a) \in \mathcal{P}$ choose an index $i(w, a)$ with $T(i(w, a)) = (w, a)$, and set $n_0 = \max_{(w, a) \in \mathcal{P}} (i(w, a) + 1)$. For any $y \in Y$ and $j \in \mathbb{Z}$, since $y \in X$ some $T(i) = (w, y_j)$ matches $y$ at $j$; then $y_j \in A$, $1 \le |w| \le N(y_j) \le M$, and every letter of $w$ belongs to $A$, so $(w, y_j) \in \mathcal{P}$ and $T(i(w, y_j))$ also matches $y$ at $j$ with $i(w, y_j) < n_0$. Thus $Y \subseteq X_{n_0}^{-}(T)$. Applying this to $Y = X_m^{-}(T_1)$ (whose alphabet is contained in the finite set $\{a_i^{(1)} : i < m\}$) and $(T, N) = (T_2, N_2)$ gives $X_m^{-}(T_1) \subseteq X_{n_0}^{-}(T_2)$, and symmetry reverses the inequality.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 2.4} (\leandecl{variational\_\allowbreak{}le\_\allowbreak{}topPressure}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L1321}). {\itshape Let $\mathcal{A}$ be countable and nonempty, let $X \subseteq \mathcal{A}^{\mathbb{Z}}$, and suppose $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$ is uniformly one-symbol summable: $\varphi(x) \le s(x_0)$ with $Z_s = \sum_{a \in \mathcal{A}} e^{s(a)} < +\infty$. Then $P_{\mathrm{top}}(X, \varphi) \le \log Z_s < +\infty$, and for every $\mu \in \mathcal{M}_{\sigma}^{1}(X)$ with $\varphi \in L^1(\mu)$ one has $h_{\mu}(\sigma) < +\infty$ and $h_{\mu}(\sigma) + \int \varphi \, d\mu \le P_{\mathrm{top}}(X, \varphi)$; in particular, $P_{\mathrm{var}}(X, \varphi) \le P_{\mathrm{top}}(X, \varphi) < +\infty$.}
+
+\begin{proof}
+For any $L \ge 1$ and $y \in X \cap [w]$, $e^{S_L \varphi(y)} \le \prod_{k=0}^{L-1} e^{s(w_k)}$, so by induction on $L$ using the product bijection $\mathcal{A}^{L+1} \cong \mathcal{A}^L \times \mathcal{A}$ and Tonelli's theorem, $Z_L^{\mathrm{top}}(X, \varphi) \le \sum_{w \in \mathcal{A}^L} \prod_{k=0}^{L-1} e^{s(w_k)} = Z_s^L$. Thus $P_{\mathrm{top}}(X, \varphi) \le \log Z_s < +\infty$.
+
+Now fix $\mu \in \mathcal{M}_{\sigma}^{1}(X)$ with $\varphi \in L^1(\mu)$ and any $L \ge 1$. For every word $w \in \mathcal{A}^L$ with $\mu([w]) > 0$, we must have $X \cap [w] \neq \emptyset$ (otherwise $[w] \subseteq X^c$ forces $\mu([w]) = 0$), so the word weight $W_L(w) = \sup_{y \in X \cap [w]} e^{S_L \varphi(y)}$ satisfies $0 < W_L(w) \le \prod_{k=0}^{L-1} e^{s(w_k)} < +\infty$, and $\varphi \le \log W_L(w)$ shifts to $S_L \varphi(y) \le \log W_L(w)$ for all $y \in X \cap [w]$, hence $\mu$-almost everywhere on $[w]$. Integrating over $[w]$ yields $\int_{[w]} S_L \varphi \, d\mu \le \mu([w]) \log W_L(w)$. For every finite set $\mathcal{F} \subseteq \{w \in \mathcal{A}^L : \mu([w]) > 0\}$, the fundamental Gibbs inequality (derived from $\log u \le u - 1$ applied to $u = W_L(w) / (Z_{\mathcal{F}} p_w)$ where $p_w = \mu([w]) / S_{\mathcal{F}}$, $S_{\mathcal{F}} = \sum_{w \in \mathcal{F}} \mu([w]) \le 1$, and $Z_{\mathcal{F}} = \sum_{w \in \mathcal{F}} W_L(w) \le Z_L^{\mathrm{top}}(X, \varphi)$) gives
+
+\begin{equation}
+\sum_{w \in \mathcal{F}} \left( \eta(\mu([w])) + \mu([w]) \log W_L(w) \right)
+\le \eta(S_{\mathcal{F}}) + S_{\mathcal{F}} \log Z_L^{\mathrm{top}}(X, \varphi)
+\le e^{-1} + S_{\mathcal{F}} \log Z_L^{\mathrm{top}}(X, \varphi), \tag{17}
+\end{equation}
+
+since $\eta(u) \le e^{-1}$ for all $u \in [0, 1]$ and $Z_L^{\mathrm{top}}(X, \varphi) > 0$ (as $\mu(X) = 1$ forces $Z_L^{\mathrm{top}}(X, \varphi) > 0$). By shift invariance of $\mu$ and integrability of $S_L \varphi$, $\sum_{w \in \mathcal{F}} \int_{[w]} S_L \varphi \, d\mu \to \int S_L \varphi \, d\mu = L \int \varphi \, d\mu$ along the net of finite subsets $\mathcal{F}$, while $S_{\mathcal{F}} \to 1$ and $\eta(S_{\mathcal{F}}) \to \eta(1) = 0$. Therefore $\sum_{w \in \mathcal{F}} \eta(\mu([w]))$ is uniformly bounded above, proving $H_{\mu}(L) < +\infty$ (hence $h_{\mu}(\sigma) < +\infty$), and passing to the limit in (17) yields $H_{\mu}(L) + L \int \varphi \, d\mu \le \log Z_L^{\mathrm{top}}(X, \varphi)$. Dividing by $L$, using $h_{\mu}(\sigma) \le H_{\mu}(L)/L$, and taking $\limsup_{L \to \infty}$ proves $h_{\mu}(\sigma) + \int \varphi \, d\mu \le P_{\mathrm{top}}(X, \varphi)$.
+\end{proof}
+
+\section{The Spacing Shift: Entropy Divergence and Full Finite Gap Cone}
+
+\subsection{Structure, unbounded memory, and topological entropy of the spacing shift}
+
+Recall from (5) the spacing shift $X_{\mathrm{ren}} \subseteq \mathbb{N}^{\mathbb{Z}}$ (\leandecl{renewalShift}) together with its finite-alphabet truncations $X_{\mathrm{ren}}^{(M)} = \{x \in X_{\mathrm{ren}} : \forall j,\ x_j \le M\}$ (\leandecl{renewalTrunc}) and memory function $N_{\mathrm{ren}}(0) = 1$, $N_{\mathrm{ren}}(a) = a$ for $a \ge 1$ (\leandecl{renewalMemory}). Its canonical forbidden presentation $F_{\mathrm{ren}}$ (\leandecl{renewalForbidden}) enumerates, via Cantor pairing of $(b, m, d')$ with $d = \min(d', m)$, all words $(b + 1) \, 0^{d} \, (m + 1)$ of length $d + 2 \le m + 2$, forbidding any nonzero symbol $b + 1$ at distance $d + 1 \in \{1, \dots, m + 1\}$ to the left of $m + 1$. Its canonical transition presentation $T_{\mathrm{ren}}$ (\leandecl{renewalTransition}) lists $T_{\mathrm{ren}}(2k) = ((k), 0)$ (every symbol may be followed by $0$, with lookback $1 = N_{\mathrm{ren}}(0)$) and $T_{\mathrm{ren}}(2k + 1) = (0^{k+1}, k + 1)$ (symbol $k + 1$ may follow $k + 1$ consecutive zeros, with lookback $k + 1 = N_{\mathrm{ren}}(k + 1)$).
+
+\par\medskip\noindent\textbf{Theorem 3.1} (\leandecl{renewalShift\_\allowbreak{}presentations\_\allowbreak{}and\_\allowbreak{}mixing}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L1584}). {\itshape The spacing shift $X_{\mathrm{ren}}$ is a subshift (containing $0^{\mathbb{Z}}$), $F_{\mathrm{ren}}$ is a forbidden presentation of $X_{\mathrm{ren}}$, $(T_{\mathrm{ren}}, N_{\mathrm{ren}})$ is a transition presentation of $X_{\mathrm{ren}}$, $(X_{\mathrm{ren}}, T_{\mathrm{ren}})$ is strongly transition mixing, $X_{\mathrm{ren}}$ is hereditary at $0$, and both $X_{\mathrm{ren}}$ and every upper shift $X_n^{+}(F_{\mathrm{ren}})$ ($n \in \mathbb{N}$) are topologically mixing.}
+
+\begin{proof}
+Verification of the two presentations is direct: $x$ avoids all words $(b + 1) \, 0^{d} \, (m + 1)$ ($0 \le d \le m$) if and only if every $x_j = m + 1$ is preceded by $m + 1$ zeros, which holds if and only if $x$ matches $T_{\mathrm{ren}}(2 x_{j-1})$ when $x_j = 0$ and $T_{\mathrm{ren}}(2(x_j - 1) + 1)$ when $x_j \ge 1$. Heredity at $0$ is immediate because replacing symbols outside $A \ni 0$ by $0$ never introduces a new positive symbol and preserves all existing zeros. For strong transition mixing and topological mixing: given admissible nonempty words $a, b$ (for $X_{\mathrm{ren}}$ or for $X_n^{+}(F_{\mathrm{ren}})$), let $K = \max_{0 \le t < |b|} b_t$ (or in $X_n^{+}(F_{\mathrm{ren}})$, combine $K$ with $\max_{i < n} |F_{\mathrm{ren}}(i)|$). Inserting $0^r$ with any $r \ge K + 1$ between $a$ and $b$ yields a word $a \, 0^r \, b$ extending by all zeros outside to a point of $X_{\mathrm{ren}}$ (or agreeing with the witness of $a$ to the left, $0^r$ in the middle, and the witness of $b$ to the right in $X_n^{+}(F_{\mathrm{ren}})$, since no forbidden word $F_{\mathrm{ren}}(i)$ is all zeros and none can bridge across $r$ zeros), and in $X_{\mathrm{ren}}$ every position $p \ge |a|$ has either symbol $0$ (lookback $1 \le |a| \le p$) or symbol $b_t \ge 1$ preceded within $0^r b$ by at least $b_t$ consecutive zeros (since $r \ge K \ge b_t$, every constraint on $b_t$ is satisfied by $0^r$ and the already-zero intermediate entries of $b$). Since finite two-sided cylinder sets form a basis of the product topology on $\mathbb{N}^{\mathbb{Z}}$, topological mixing follows with threshold $M = |a| + r$.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 3.2} (\leandecl{renewalShift\_\allowbreak{}not\_\allowbreak{}bounded\_\allowbreak{}memory}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L1720}). {\itshape The spacing shift $X_{\mathrm{ren}}$ does not possess bounded memory: there is no transition presentation $(T, N)$ of $X_{\mathrm{ren}}$ with $\sup_{a \in \mathbb{N}} N(a) < +\infty$.}
+
+\begin{proof}
+Suppose $(T, N)$ were a transition presentation of $X_{\mathrm{ren}}$ with $N(a) \le M$ for all $a \in \mathbb{N}$. Consider the configuration $x \in X_{\mathrm{ren}}$ defined by $x_0 = M + 1$ and $x_j = 0$ for all $j \neq 0$, and the perturbed configuration $y$ defined by $y_{-(M+1)} = 1$, $y_0 = M + 1$, and $y_j = 0$ for all $j \notin \{-(M+1), 0\}$. By hypothesis, some $T(i) = (w, M + 1)$ matches $x$ at $0$ with $1 \le |w| \le N(M + 1) \le M$, so $w = 0^{|w|}$; since $y_j = 0$ for $-M \le j \le -1$, the same $T(i)$ matches $y$ at $0$. Similarly, $y$ agrees locally with the valid configuration $z \in X_{\mathrm{ren}}$ ($z_{-(M+1)} = 1$, $z_j = 0$ otherwise) at every $j \le -1$ (on lookbacks of any length), and at every $j \ge 1$ we have $y_j = 0$ and some transition $(w_j, 0)$ of length $\le M$ matches either $x$ (for $1 \le j \le M$, where $y$ and $x$ agree on $[j - M, j]$ since $j - M \ge 1 - M > -(M+1)$) or $0^{\mathbb{Z}}$ (for $j \ge M + 1$, where $y$ vanishes on $[j - M, j]$). Hence $y$ matches $T$ at every $j \in \mathbb{Z}$, forcing $y \in X_{\mathrm{ren}}$, contradicting $y_0 = M + 1 > 0$ and $y_{0 - (M+1)} = 1 \neq 0$.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 3.3} (\leandecl{renewalShift\_\allowbreak{}loop\_\allowbreak{}count}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L2171}). {\itshape At base symbol $a = 1$ and potential $\varphi = 0$, the spacing shift satisfies $Z_1^{G}(X_{\mathrm{ren}}, 0, 1) = 0$, $Z_2^{G}(X_{\mathrm{ren}}, 0, 1) = 1$, $Z_L^{G}(X_{\mathrm{ren}}, 0, 1) = 2^{L-3}$ for all $L \ge 3$, and $Z_L^{\mathrm{ret}}(X_{\mathrm{ren}}, 0, 1) = Z_L^{G}(X_{\mathrm{ren}}, 0, 1)$ for all $L \ge 1$.}
+
+\begin{proof}
+If $x \in X_{\mathrm{ren}}$ has $x_0 = x_L = 1$, then $L = 1$ violates $x_0 = 0$ (from $x_1 = 1$), and for $L \ge 2$ we must have $x_1 = 0$ (otherwise $x_1 \ge 1$ forces $x_0 = 0$) and $x_{L-1} = 0$ (from $x_L = 1$). For $L = 2$ this uniquely forces the period-$2$ word $10$. For $L \ge 3$, the interior positions $t \in \{2, \dots, L - 2\}$ have cardinality $L - 3$ and form an arbitrary subset $S = \{t \in \{2, \dots, L - 2\} : x_t > 0\}$ together with an exact choice of each positive value: enumerating $S$ in increasing order $t_1 < t_2 < \dots < t_k$ (and setting $t_0 = 0$), at each $t_r$ the available run of immediately preceding zeros has length exactly $g_r = t_r - t_{r-1} - 1 \ge 0$, so the spacing condition holds if and only if $1 \le x_{t_r} \le g_r$ (forcing $t_r - t_{r-1} \ge 2$, i.e., $g_r \ge 1$). Encoding a valid word $(1, 0, u_0, \dots, u_{L-3})$ of length $L$ with $u_{L-3} = 0$ recursively on $m = L - 3$, define a bijection with binary strings $\{0, 1\}^m$: reading right to left from any positive entry $u_s = a$ ($1 \le a \le s + 1$), record $1 \, 0^{a-1}$ (marking the chosen spacing $a$ out of the preceding zero run of length $\ge a$, leaving the remaining prefix unconstrained) and record $0$ for each trailing zero. Explicitly, the count $f(n)$ of {\itshape left-anchored} spacing words $(v_0, \dots, v_{n-1}) \in \mathbb{N}^n$ satisfying $v_t > 0 \implies (v_t \le t \text{ and } v_{t-1} = \dots = v_{t - v_t} = 0)$ satisfies $f(0) = f(1) = 1$ (since $v_0 = 0$ is forced) and, decomposing by the first positive index $k \in \{1, \dots, n - 1\}$ (where $v_k \in \{1, \dots, k\}$ has $k$ choices and the suffix of length $n - 1 - k$ is again an independent left-anchored word),
+
+\begin{equation}
+f(n) = 1 + \sum_{k=1}^{n-1} k \, f(n - 1 - k) = 2^{n-1} \qquad (n \ge 1), \tag{18}
+\end{equation}
+
+verified immediately by strong induction since $1 + \sum_{k=1}^{n-1} k \, f(n - 1 - k) = 1 + (n - 1) + \sum_{k=1}^{n-2} k \, 2^{n-2-k} = 2^{n-1}$. Setting $n = L - 2 \ge 1$ (corresponding to $(x_1, \dots, x_{L-2})$, since $x_{L-1} = 0$ and $x_0 = 1$ anchors the left boundary) gives exactly $f(L - 2) = 2^{L-3}$ words, every one of which repeats periodically to a valid $L$-periodic point of $X_{\mathrm{ren}}$ because $x_0 = 1$ needs only $x_{L-1} = 0$. This proves both the periodic count and equality with the return partition.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 3.4} (\leandecl{renewalShift\_\allowbreak{}knacci\_\allowbreak{}lower\_\allowbreak{}entropy}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L2500}). {\itshape For each integer $M \ge 1$, there is a unique real root $\lambda_M \in (1, 2)$ of the generalized $(M+1)$-nacci polynomial $\lambda^{M+1} = \sum_{j=0}^{M} \lambda^j$, and one has $\lambda_M < \lambda_{M+1}$, $P_{\mathrm{top}}(X_{\mathrm{ren}}^{(M)}, 0) = P_G(X_{\mathrm{ren}}^{(M)}, 0) = \log \lambda_M$, and $\lim_{M \to \infty} \log \lambda_M = \log 2$.}
+
+\begin{proof}
+Dividing by $\lambda^{M+1}$, define $g_M(\lambda) = \lambda^{-1} + \sum_{m=0}^{M-1} \lambda^{-(m+2)}$ for $\lambda > 0$. Then $g_M$ is continuous and strictly decreasing on $(0, +\infty)$, with $g_M(1) = M + 1 > 1$ and $g_M(2) = 1 - 2^{-(M+1)} < 1$, so the intermediate value theorem supplies a unique root $\lambda_M \in (1, 2)$ of $g_M(\lambda_M) = 1$, i.e., $\lambda_M^{M+1} = \sum_{j=0}^{M} \lambda_M^j$. Since $g_{M+1}(\lambda_M) = 1 + \lambda_M^{-(M+3)} > 1$, we have $\lambda_M < \lambda_{M+1}$, and multiplying $\lambda_M^{M+1} = \sum_{j=0}^{M} \lambda_M^j$ by $\lambda_M - 1$ yields $\lambda_M^{M+2} - 2 \lambda_M^{M+1} + 1 = 0$, hence $0 < 2 - \lambda_M = \lambda_M^{-(M+1)} \le \lambda_1^{-(M+1)} \to 0$ as $M \to \infty$ (since $\lambda_1 > 1$), so $\lambda_M \to 2$ and $\log \lambda_M \to \log 2$.
+
+We establish a general weighted renewal identity for any non-negative weights $w : \mathbb{N} \to [0, +\infty)$ with $w(0) > 0$ and unique root $r > w(0)$ of the finite Euler characteristic equation
+
+\begin{equation}
+\frac{w(0)}{r} + \sum_{m=0}^{M-1} \frac{w(0)^{m+1} w(m + 1)}{r^{m+2}} = 1. \tag{19}
+\end{equation}
+
+Let $R_M(L)$ be the total multiplicative weight $\sum_u \prod_i w(u_i)$ of all length-$L$ words $u$ composed freely of the $M + 1$ atomic blocks $B_0 = (0)$ (length $1$, weight $w(0)$) and $B_{m+1} = 0^{m+1} (m + 1)$ (length $m + 2$, weight $w(0)^{m+1} w(m + 1)$) for $0 \le m < M$. Concatenating such blocks preserves $X_{\mathrm{ren}}^{(M)}$, gives unique factorization (parse from the right: if the last symbol is $0$, peel $B_0$; if it is $m + 1$, peel $B_{m+1}$), and yields the exact renewal recursion $R_M(L) = w(0) R_M(L - 1) + \sum_{m < M,\ m + 2 \le L} w(0)^{m+1} w(m + 1) R_M(L - m - 2)$. By (19) and strong induction, $c_0 r^L \le R_M(L) \le r^L$ for all $L \ge 0$, where $c_0 = \min_{0 \le j \le M + 1} R_M(j) / r^j > 0$ (since $R_M(j) \ge w(0)^j > 0$). Appending $B_1 = (0, 1)$ at the start produces distinct $(L + 2)$-periodic points of $X_{\mathrm{ren}}^{(M)}$ anchored at $x_0 = 1$ (after cyclically shifting $1$ to position $0$) of total weight $w(0) w(1) R_M(L) \ge c_0 w(0) w(1) r^L$, giving $P_G(X_{\mathrm{ren}}^{(M)}, \varphi) \ge \log r$ whenever $w(1) > 0$. Conversely, every admissible length-$L$ word of $X_{\mathrm{ren}}^{(M)}$ is either $0^L$ (weight $w(0)^L \le r^L$) or begins with $0^k (m + 1)$ for some $0 \le k < L$ and $0 \le m < M$ (the one unconstrained initial positive symbol whose preceding zeros may lie at negative indices) followed by a block-generated word of length $L - 1 - k$, giving total word weight at most $\bigl(1 + L r^{-1} \sum_{m=0}^{M-1} w(m + 1)\bigr) r^L$ and hence $P_{\mathrm{top}}(X_{\mathrm{ren}}^{(M)}, \varphi) \le \log r$. Specializing to $w \equiv 1$ gives $r = \lambda_M$ and $P_G(X_{\mathrm{ren}}^{(M)}, 0) = P_{\mathrm{top}}(X_{\mathrm{ren}}^{(M)}, 0) = \log \lambda_M$.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 3.5} (\leandecl{renewalShift\_\allowbreak{}entropy\_\allowbreak{}disproof}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L2749}). {\itshape For every forbidden presentation $F$ and every transition presentation $(T, N)$ of $X_{\mathrm{ren}}$,}
+
+\begin{equation}
+\lim_{n \to \infty} P_{\mathrm{top}}(X_n^{-}(T), 0)
+= \lim_{n \to \infty} P_G(X_n^{-}(T), 0)
+= P_G(X_{\mathrm{ren}}, 0) = \log 2, \tag{20}
+\end{equation}
+
+{\itshape while $P_G(X_n^{+}(F),\allowbreak 0) = +\infty$ for every $n \in \mathbb{N}$; in particular, $\sup_n P_{\mathrm{top}}(X_n^{-}(T),\allowbreak 0) \neq \inf_n P_G(X_n^{+}(F),\allowbreak 0)$.}
+
+\begin{proof}
+For each $n$, the finite list $F(0), \dots, F(n - 1)$ uses only finitely many symbols, so there exists $B_n \in \mathbb{N}$ exceeding every letter occurring in $\bigcup_{i < n} F(i)$. Then every configuration $x \in \{B_n, B_n + 1, \dots\}^{\mathbb{Z}}$ avoids all $F(i)$ ($i < n$) and belongs to $X_n^{+}(F)$. In particular, for every $K \ge 1$ and $L \ge 2$, the $K^{L-1}$ periodic orbits repeating $(B_n, a_1, \dots, a_{L-1})$ with $a_t \in \{B_n, \dots, B_n + K - 1\}$ give $Z_L^{G}(X_n^{+}(F), 0, B_n) = +\infty$, hence $P_G(X_n^{+}(F), 0) = +\infty$.
+
+On the lower side, every $X_n^{-}(T)$ is contained in $X_{\mathrm{ren}}$ and uses a bounded alphabet $\subseteq \{0,\allowbreak \dots,\allowbreak M_n\}$, so $X_n^{-}(T) \subseteq X_{\mathrm{ren}}^{(M_n)}$ and $P_{\mathrm{top}}(X_n^{-}(T),\allowbreak 0) \le \log \lambda_{M_n} < \log 2$ by Theorem 3.4. Conversely, $X_{\mathrm{ren}}^{(M)} \subseteq X_{n(M)}^{-}(T)$ by the finite-alphabet absorption argument of Theorem 2.3, so $\sup_n P_G(X_n^{-}(T),\allowbreak 0) \ge \sup_{M \ge 1} \log \lambda_M = \log 2$. Finally, for any periodic orbit $x \in X_{\mathrm{ren}}$ of period $L \ge 1$ with $x_0 = a$, every entry satisfies $x_j \le L - 1$ (if $x_j \ge L$ then $x_{j - L} = 0$, contradicting $x_{j - L} = x_j \ge L$); if $a = 0$, either $x = 0^{\mathbb{Z}}$ or some $1 \le k < L$ has $x_k \ge 1$ with $x_k \le L - 1$, giving a bijection into left-anchored spacing words and proving $Z_L^{G}(X_{\mathrm{ren}},\allowbreak 0,\allowbreak a) \le 2^L$ for all $a \in \mathbb{N}$ and $L \ge 1$. Thus $P_G(X_{\mathrm{ren}},\allowbreak 0) \le \log 2$, and Theorem 3.3 (or $\sup_n P_G(X_n^{-}(T),\allowbreak 0) = \log 2$) gives equality.
+\end{proof}
+
+\subsection{Two-cylinder diagonal potentials and the full finite gap cone}
+
+Theorem 3.5 has infinite upper Gurevich pressures. To obtain finite, cylinder-independent upper Gurevich pressures throughout and realize {\itshape every} ordered pair $\alpha \le \beta$ of finite real numbers, we analyze the two-cylinder diagonal potential $\varphi_{c, \gamma, B}$ defined in (6) (\leandecl{diagPotential}).
+
+\par\medskip\noindent\textbf{Theorem 3.6} (\leandecl{diagPotential\_\allowbreak{}regularity\_\allowbreak{}and\_\allowbreak{}fullShift\_\allowbreak{}bound}, at \leandecl{Mathoverflow187151.lean\#L3179}). {\itshape For all $c,\allowbreak B \in \mathbb{R}$ and $\gamma > 0$, the potential $\varphi_{c,\allowbreak \gamma,\allowbreak B}$ depends only on $(x_{-1},\allowbreak x_0)$, is continuous, two-cylinder H\"older, uniformly vanishing-variation, and bounded above by $\max(c,\allowbreak c + B)$, and on the full shift $\mathbb{N}^{\mathbb{Z}}$ satisfies}
+
+\begin{equation}
+P_G(\mathbb{N}^{\mathbb{Z}}, \varphi_{c, \gamma, B})
+\le P_G^{\mathrm{ret}}(\mathbb{N}^{\mathbb{Z}}, \varphi_{c, \gamma, B})
+\le c + \log \left( 1 + e^{B} + \frac{e^{-\gamma}}{1 - e^{-\gamma}} \right) < +\infty. \tag{21}
+\end{equation}
+
+\begin{proof}
+Regularity is immediate because $x_0 = y_0$ and $x_{-1} = y_{-1}$ implies $\varphi_{c, \gamma, B}(x) = \varphi_{c, \gamma, B}(y)$, making the variation zero for all $k \ge 1$ and the preimage of each value open in the discrete product topology, while $-\gamma x_0 \le 0$ gives $\varphi_{c, \gamma, B}(x) \le \max(c, c + B)$. For (21), define the one-step transition kernel $\kappa(u, v) = 0$ if $v = 0$, $\kappa(u, v) = B$ if $v \ge 1$ and $u = v$, and $\kappa(u, v) = -\gamma v$ if $v \ge 1$ and $u \neq v$. For every $u \in \mathbb{N}$, the row sum satisfies
+
+\begin{equation}
+\sum_{v=0}^{\infty} e^{\kappa(u, v)}
+\le 1 + e^{B} + \sum_{m=0}^{\infty} e^{-(m+1)\gamma}
+= 1 + e^{B} + \frac{e^{-\gamma}}{1 - e^{-\gamma}} = \Lambda. \tag{22}
+\end{equation}
+
+For any $a \in \mathbb{N}$, $L = t + 1 \ge 1$, and $x \in \mathbb{N}^{\mathbb{Z}}$ with $x_0 = a$, $S_{t+1} \varphi_{c, \gamma, B}(x) = (t + 1) c + \varphi_{0, \gamma, B}(x) + \sum_{k=0}^{t-1} \kappa(x_k, x_{k+1}) \le (t + 1) c + \max(0, B) + \sum_{k=0}^{t-1} \kappa(x_k, x_{k+1})$. Summing over all $w \in \mathbb{N}^{t+1}$ with $w_0 = a$ by induction on $t$ (peeling the last letter $v = w_t$ and applying (22)) yields $Z_{t+1}^{\mathrm{ret}}(\mathbb{N}^{\mathbb{Z}}, \varphi_{c, \gamma, B}, a) \le e^{\max(0, B)} e^{(t+1)c} \Lambda^t$, and taking $(\log \cdot)/(t + 1)$ as $t \to \infty$ gives (21).
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 3.7} (\leandecl{renewalShift\_\allowbreak{}diagPotential\_\allowbreak{}partition}, at \leandecl{Mathoverflow187151.lean\#L3340}). {\itshape For all $c,\allowbreak \gamma,\allowbreak B \in \mathbb{R}$, the exact Gurevich and return partition functions of $\varphi_{c,\allowbreak \gamma,\allowbreak B}$ on $X_{\mathrm{ren}}$ at $a = 1$ are $Z_1^{G} = 0$, $Z_2^{G} = e^{2c - \gamma}$, $Z_L^{G}(X_{\mathrm{ren}},\allowbreak \varphi_{c, \gamma, B},\allowbreak 1) = e^{L c - \gamma} (1 + e^{-\gamma})^{L-3}$ for all $L \ge 3$, and $Z_L^{\mathrm{ret}} = Z_L^{G}$ for all $L \ge 1$.}
+
+\begin{proof}
+On $X_{\mathrm{ren}}$, $x_j \ge 1$ forces $x_{j-1} = 0 \neq x_j$, so the parameter $B$ drops out identically and $e^{\varphi_{c, \gamma, B}(\sigma^k x)} = e^c q^{x_k}$ with $q = e^{-\gamma}$. Weighting the left-anchored recursion (18) by $\prod_t q^{v_t}$ yields $F_q(0) = F_q(1) = 1$ and, for $n \ge 2$,
+
+\begin{equation}
+F_q(n) = 1 + \sum_{k=1}^{n-1} \left( \sum_{a=1}^{k} q^a \right) F_q(n - 1 - k)
+= (1 + q)^{n-1}, \tag{23}
+\end{equation}
+
+proved by strong induction: letting $s_k = \sum_{a=1}^{k} q^a$ and re-indexing $m = n - 1 - k$ for $n \ge 1$, we have $F_q(n + 1) - F_q(n) = q F_q(n - 1) + \sum_{m=0}^{n-2} (s_{n-m} - s_{n-1-m}) F_q(m) = q^n + \sum_{m=1}^{n-1} q^{n-m} (1 + q)^{m-1} = q (1 + q)^{n-1}$ (splitting off $m = n - 1$ gives $q (1 + q)^{n-2} + q \cdot q (1 + q)^{n-2} = q (1 + q)^{n-1}$), so $F_q(n + 1) = (1 + q)^{n-1} + q (1 + q)^{n-1} = (1 + q)^n$. Multiplying by $e^{L c}$ and the weight $q^1 = e^{-\gamma}$ of $x_0 = 1$ at $n = L - 2$ gives $e^{L c - \gamma} (1 + e^{-\gamma})^{L-3}$.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 3.8} (\leandecl{renewalShift\_\allowbreak{}diagPotential\_\allowbreak{}lower\_\allowbreak{}limit}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L3366}). {\itshape For all $c, B \in \mathbb{R}$, $\gamma > 0$, and every transition presentation $(T, N)$ of $X_{\mathrm{ren}}$,}
+
+\begin{equation}
+\lim_{n \to \infty} P_{\mathrm{top}}(X_n^{-}(T), \varphi_{c, \gamma, B})
+= \lim_{n \to \infty} P_G(X_n^{-}(T), \varphi_{c, \gamma, B})
+= P_G(X_{\mathrm{ren}}, \varphi_{c, \gamma, B})
+= c + \log(1 + e^{-\gamma}), \tag{24}
+\end{equation}
+
+{\itshape and there exists $n \in \mathbb{N}$ with $P_{\mathrm{top}}(X_n^{-}(T), \varphi_{c, \gamma, B}) > -\infty$.}
+
+\begin{proof}
+Set $q = e^{-\gamma} \in (0, 1)$. On $X_{\mathrm{ren}}$, the weighted renewal equation (19) with $w(0) = 1$ and $w(a) = q^a$ ($a \ge 1$) becomes $h_M(r) = r^{-1} + \sum_{m=0}^{M-1} q^{m+1} r^{-(m+2)} = 1$. Since $h_M(1) > 1$ and
+
+\begin{equation}
+h_M(1 + q) < \frac{1}{1 + q} + \frac{q}{(1 + q)^2} \cdot \frac{1}{1 - q / (1 + q)}
+= \frac{1}{1 + q} + \frac{q}{1 + q} = 1, \tag{25}
+\end{equation}
+
+there is a unique root $r_M(q) \in (1, 1 + q)$ with $P_G(X_{\mathrm{ren}}^{(M)}, \varphi_{c, \gamma, B}) = P_{\mathrm{top}}(X_{\mathrm{ren}}^{(M)}, \varphi_{c, \gamma, B}) = c + \log r_M(q)$, and as $M \to \infty$ the geometric series in (25) converges to $1$ at $r = 1 + q$, forcing $r_M(q) \uparrow 1 + q$. Table 1 records the exact numerical convergence of $\lambda_M$ and $r_M(e^{-1})$. As in Theorem 3.5, finite-alphabet absorption and inclusion $X_n^{-}(T) \subseteq X_{\mathrm{ren}}^{(M_n)}$ yield both lower limits, while every $L$-periodic point of $X_{\mathrm{ren}}$ lies in $X_{\mathrm{ren}}^{(L)}$ with word weight bounded by $e^{L c} (1 + q)^L$, yielding $P_G(X_{\mathrm{ren}}, \varphi_{c, \gamma, B}) = c + \log(1 + q)$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Finite-memory lower-approximation growth rates on $X_{\mathrm{ren}}^{(M)}$ for topological entropy ($\lambda_M$, Theorem 3.4) and for the diagonal potential $\varphi_{0, 1, B}$ at $\gamma = 1$ ($r_M(e^{-1})$, Theorem 3.8), rounded to ten decimal places. On the upper shifts $X_n^{+}(F_{\mathrm{ren}})$, the entropy is $+\infty$ for all $n$, while the Gurevich pressure of $\varphi_{0, 1, B}$ converges to $\max(B, \log(1 + e^{-1}))$ for every $B \in \mathbb{R}$.}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$M$ & $\lambda_M$ & $\log \lambda_M$ & $r_M(e^{-1})$ & $\log r_M(e^{-1})$ \\
+\midrule
+$1$ & $1.6180339887$ & $0.4812118251$ & $1.2860530778$ & $0.2515778986$ \\
+$2$ & $1.8392867552$ & $0.6093778634$ & $1.3475325157$ & $0.2982751539$ \\
+$3$ & $1.9275619755$ & $0.6562559792$ & $1.3625658011$ & $0.3093695408$ \\
+$4$ & $1.9659482366$ & $0.6759746921$ & $1.3664651632$ & $0.3122272326$ \\
+$5$ & $1.9835828434$ & $0.6849047264$ & $1.3675004158$ & $0.3129845594$ \\
+$8$ & $1.9980294703$ & $0.6921614300$ & $1.3678720801$ & $0.3132563061$ \\
+$12$ & $1.9998778327$ & $0.6930860951$ & $1.3678794027$ & $0.3132616594$ \\
+$\infty$ & $2.0000000000$ & $0.6931471806$ & $1.3678794412$ & $0.3132616875$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\par\medskip\noindent\textbf{Theorem 3.9} (\leandecl{renewalShift\_\allowbreak{}diagPotential\_\allowbreak{}upper\_\allowbreak{}limit}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L3573}). {\itshape For all $c, B \in \mathbb{R}$ and $\gamma > 0$, set $p^{+} = c + \max(B, \log(1 + e^{-\gamma}))$. For every $n, a \in \mathbb{N}$, $P_G(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B}, a) = P_G(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B}) < +\infty$. In addition,}
+
+\begin{equation}
+\lim_{n \to \infty} P_G(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B})
+= \lim_{n \to \infty} P_G^{\mathrm{ret}}(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B})
+= p^{+}, \tag{26}
+\end{equation}
+
+{\itshape and $P_G(X_n^{+}(F), \varphi_{c, \gamma, B}) \ge p^{+}$ for every forbidden presentation $F$ of $X_{\mathrm{ren}}$ and every $n \in \mathbb{N}$.}
+
+\begin{proof}
+Finiteness follows from Theorem 3.6 since $X_n^{+}(F_{\mathrm{ren}}) \subseteq \mathbb{N}^{\mathbb{Z}}$. For cylinder independence on $X_n^{+}(F_{\mathrm{ren}})$, given any $a, b \in \mathbb{N}$, let $K$ exceed the maximum forbidden-word length among $F_{\mathrm{ren}}(i)$ ($i < n$) as well as $a$ and $b$; embedding each $L$-periodic point $y \in X_n^{+}(F_{\mathrm{ren}})$ with $y_0 = b$ into the $(L + 2 K + 1)$-periodic point repeating $a \, 0^K \, y_{0 \dots L-1} \, 0^K$ is injective, lands in $X_n^{+}(F_{\mathrm{ren}})$ with base symbol $a$, and shifts $S_L \varphi_{c, \gamma, B}$ by at most a uniform additive constant $C_0(a, b, K)$ (because $\varphi_{c, \gamma, B}$ depends only on adjacent pairs), yielding $P_G(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B}, b) \le P_G(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B}, a)$.
+
+For the universal lower bound on any $X_n^{+}(F)$: first, $X_{\mathrm{ren}} \subseteq X_n^{+}(F)$ gives $P_G(X_n^{+}(F), \varphi_{c, \gamma, B}) \ge P_G(X_{\mathrm{ren}}, \varphi_{c, \gamma, B}) = c + \log(1 + e^{-\gamma})$ by Theorem 3.8; second, choosing $a_n \ge 1$ larger than every symbol occurring in $F(0), \dots, F(n - 1)$, the fixed point $x = a_n^{\mathbb{Z}}$ lies in $X_n^{+}(F)$ and has $\varphi_{c, \gamma, B}(x) = c + B$, so $Z_L^{G}(X_n^{+}(F), \varphi_{c, \gamma, B}, a_n) \ge e^{L(c + B)}$ for all $L \ge 1$, giving $P_G(X_n^{+}(F), \varphi_{c, \gamma, B}) \ge c + B$.
+
+For the sharp upper bound, fix any $\lambda > \max(e^B, 1 + q)$ where $q = e^{-\gamma} \in (0, 1)$. For each $M \ge 1$, define the relaxed shift $U_M \subseteq \mathbb{N}^{\mathbb{Z}}$ requiring that whenever $1 \le x_j \le M$, $1 \le d \le x_j$, and $x_{j-1} = \dots = x_{j-d+1} = 0$, the symbol $x_{j-d}$ is either $0$ or $> M$; once $n$ is large enough that $F_{\mathrm{ren}}(0), \dots, F_{\mathrm{ren}}(n - 1)$ include all pairs $(b + 1) \, 0^d \, (m + 1)$ with $b, m, d < M$, we have $X_n^{+}(F_{\mathrm{ren}}) \subseteq U_M$. On $U_M$, transitions fall into a low regime $\{0, \dots, M\}$ (tracked by the current symbol $u$ and the capped trailing zero-run length $k \in \{0, \dots, M\}$, where $1 \le b \le M$ is allowed only if $u = 0$ and $b \le k$, and never triggers the diagonal reward $B$) and a high regime $\{M + 1, M + 2, \dots\}$ (where repeating $b = u > M$ scores $e^B$, while jumping to a new $b > M$ costs $q^b$ and sums to at most $q^{M+1} / (1 - q)$). Define the explicit positive harmonic function
+
+\begin{equation}
+h_M(u, k) = \begin{cases}
+V & \text{if } u > M, \\
+\dfrac{1 - q^{k+1}}{1 - q} & \text{if } u \le M,
+\end{cases} \qquad
+V = \max \left( 1,\ \frac{2 (1 + q)}{(1 - q)(\lambda - e^B)} \right). \tag{27}
+\end{equation}
+
+Choose $M$ large enough that the tail geometric sum $\varepsilon_M = q^{M+1} / (1 - q)$ satisfies both $\varepsilon_M \le (\lambda - e^B)/2$ and $\varepsilon_M V \le \lambda - (1 + q)$. We verify the superharmonic eigenvalue inequality $(\mathcal{K}_M h_M)(u, k) \le \lambda h_M(u, k)$ on every reachable state (where $1 \le u \le M \implies k = 0$):
+
+\begin{itemize}
+
+\item If $u > M$, jumping to $0$ contributes $1 \cdot h_M(0, \min(M, k+1)) \le (1 - q)^{-1}$, jumping to $1 \le b \le M$ contributes $q^b \cdot h_M(b, 0) = q^b$ (summing to $\le q / (1 - q)$), repeating $b = u$ contributes $e^B V$, and jumping to $b > M$ with $b \neq u$ contributes at most $\varepsilon_M V$. Hence
+
+\begin{equation}
+(\mathcal{K}_M h_M)(u, k) \le \frac{1 + q}{1 - q} + (e^B + \varepsilon_M) V
+\le \frac{\lambda - e^B}{2} V + \left( e^B + \frac{\lambda - e^B}{2} \right) V
+= \lambda V = \lambda h_M(u, k). \tag{28}
+\end{equation}
+
+\item If $u \le M$ (with $k \le M$, and $k = 0$ if $u \ge 1$), jumping to $0$ contributes $(1 - q^{\min(M, k+1) + 1})/(1 - q) \le (1 - q^{k+2})/(1 - q)$, jumping to admissible $1 \le b \le k$ (only when $u = 0$) contributes $\sum_{b=1}^{k} q^b = q (1 - q^k)/(1 - q)$, and jumping to $b > M$ contributes at most $\varepsilon_M V \le \lambda - (1 + q)$. Since
+
+\begin{equation}
+\frac{1 - q^{k+2}}{1 - q} + \frac{q (1 - q^k)}{1 - q}
+= (1 + q) \frac{1 - q^{k+1}}{1 - q} = (1 + q) h_M(u, k) \tag{29}
+\end{equation}
+
+and $h_M(u, k) \ge 1$, adding $\varepsilon_M V \le (\lambda - (1 + q)) h_M(u, k)$ gives $(\mathcal{K}_M h_M)(u, k) \le \lambda h_M(u, k)$.
+
+\end{itemize}
+
+Since $h_M \ge 1$ everywhere, iterating (28)--(29) yields $Z_{t+1}^{\mathrm{ret}}(U_M, \varphi_{c, \gamma, B}, a) \le e^{\max(0, B)} \max((1 - q)^{-1}, V) e^{(t+1)c} \lambda^t$ for all $a \in \mathbb{N}$ and $t \ge 0$, so $P_G(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B}) \le P_G^{\mathrm{ret}}(X_n^{+}(F_{\mathrm{ren}}), \varphi_{c, \gamma, B}) \le c + \log \lambda$ for all sufficiently large $n$. Letting $\lambda \downarrow \max(e^B, 1 + q)$ completes the proof.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 3.10} (\leandecl{renewalShift\_\allowbreak{}realizes\_\allowbreak{}full\_\allowbreak{}finite\_\allowbreak{}gap\_\allowbreak{}cone}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L3721}). {\itshape For every $\alpha, \beta \in \mathbb{R}$ with $\alpha \le \beta$, there exists a continuous, two-cylinder H\"older, uniformly vanishing-variation, bounded-above potential $\varphi : \mathbb{N}^{\mathbb{Z}} \to \mathbb{R}$ with $P_G(\mathbb{N}^{\mathbb{Z}}, \varphi) < +\infty$, finite cylinder-independent upper Gurevich pressures on $X_n^{+}(F_{\mathrm{ren}})$, $P^{-}(X_{\mathrm{ren}}, T, \varphi) = P_G(X_{\mathrm{ren}}, \varphi) = \alpha$ (with $\exists n,\ P_{\mathrm{top}}(X_n^{-}(T), \varphi) > -\infty$) for every transition presentation $(T, N)$, and $P^{+}(X_{\mathrm{ren}}, F_{\mathrm{ren}}, \varphi) = \beta$.}
+
+\begin{proof}
+Set $\gamma = 1$, $c = \alpha - \log(1 + e^{-1})$, and $B = \beta - c = (\beta - \alpha) + \log(1 + e^{-1}) \ge \log(1 + e^{-1})$, so $\max(B, \log(1 + e^{-1})) = B$, $c + \log(1 + e^{-1}) = \alpha$, and $c + B = \beta$. Apply Theorems 3.6, 3.8, and 3.9 to $\varphi = \varphi_{c, 1, B}$.
+\end{proof}
+
+\section{Upper Variational Principle and Hereditary Seven-Way Coincidence}
+
+\subsection{Non-compact Misiurewicz--Prokhorov upper variational principle}
+
+We now prove that under strong one-symbol summability and uniform vanishing variation, the upper topological pressure limit, intrinsic topological pressure, and variational pressure coincide on {\itshape every} countable-alphabet subshift, with existence of equilibrium states and zero topological mixing assumptions.
+
+\par\medskip\noindent\textbf{Theorem 4.1} (\leandecl{upper\_\allowbreak{}variational\_\allowbreak{}principle}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L5182}). {\itshape Let $\mathcal{A}$ be countable, nonempty, and discrete, let $F$ be a forbidden presentation of $X \subseteq \mathcal{A}^{\mathbb{Z}}$, and suppose $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$ is strongly one-symbol summable and has uniform vanishing variation. Then}
+
+\begin{equation}
+\lim_{n \to \infty} P_{\mathrm{top}}(X_n^{+}(F), \varphi)
+= \inf_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{+}(F), \varphi)
+= P_{\mathrm{top}}(X, \varphi) = P_{\mathrm{var}}(X, \varphi) < +\infty, \tag{30}
+\end{equation}
+
+{\itshape and whenever $P_{\mathrm{var}}(X, \varphi) > -\infty$ there exists an equilibrium state $\mu \in \mathcal{M}_{\sigma}^{1}(X)$ for $(X, \varphi)$.}
+
+\begin{proof}
+By hypothesis, there exist $s : \mathcal{A} \to \mathbb{R}$ and $t \in (0, 1)$ with $\varphi(x) \le s(x_0)$ and $Z_{t} = \sum_{a \in \mathcal{A}} e^{t s(a)} < +\infty$. Set $Z_s = \sum_{a \in \mathcal{A}} e^{s(a)} < +\infty$ and $M_0 = \max(0, \log Z_s)$, so $s(a) \le \log Z_s \le M_0$ and $\varphi(x) \le M_0$ everywhere. Also fix $K_1 \in \mathbb{N}$ from uniform vanishing variation with $|\varphi(x) - \varphi(y)| \le 1$ whenever $x_j = y_j$ for $|j| \le K_1$, and observe the one-symbol entropy-energy inequality: for any $u \in (0, 1]$, applying $\log y \le y - 1 < y$ to $y = u^{-(1-t)}$ gives $\eta(u) = \frac{u}{1-t} \log(u^{-(1-t)}) \le \frac{u^t}{1-t}$. Splitting any subset $E \subseteq \mathcal{A}$ and non-negative weights $(p_a)_{a \in E}$ (with $p_a \le 1$) into $\{a \in E : p_a \le e^{s(a)}\}$ (where $\eta(p_a) \le \frac{1}{1-t} e^{t s(a)}$) and $\{a \in E : p_a > e^{s(a)}\}$ (where $\log(1 / p_a) < -s(a) \le M_0 - s(a)$ since $M_0 \ge 0$), we obtain
+
+\begin{equation}
+\sum_{a \in E} \eta(p_a) \le \frac{1}{1 - t} \sum_{a \in E} e^{t s(a)}
++ \sum_{a \in E} p_a \bigl( M_0 - s(a) \bigr), \tag{31}
+\end{equation}
+
+and more sharply, by applying the Gibbs inequality $\sum_{a \in E} p_a \log(e^{t s(a)} / p_a) \le Q_E \log(Z_E^{(t)} / Q_E)$ to $Q_E = \sum_{a \in E} p_a \in [0, 1]$ and $Z_E^{(t)} = \sum_{a \in E} e^{t s(a)}$,
+
+\begin{equation}
+\sum_{a \in E} \eta(p_a) \le t \sum_{a \in E} p_a \bigl( -s(a) \bigr)
++ Q_E \log Z_E^{(t)} + \eta(Q_E). \tag{32}
+\end{equation}
+
+By Theorems 2.2 and 2.4, $P_{\mathrm{var}}(X, \varphi) \le P_{\mathrm{top}}(X, \varphi) \le P_{\infty} = \inf_n P_{\mathrm{top}}(X_n^{+}(F), \varphi) \le \log Z_s < +\infty$. If $P_{\infty} = -\infty$, all four quantities equal $-\infty$ and (30) holds immediately. Assume therefore that $P_{\infty} \in \mathbb{R}$, and set $p_n = P_{\infty} - 1/n$ for $n \ge 1$, so $p_1 \le p_n < P_{\infty}$ and $p_n \uparrow P_{\infty}$.
+
+{\itshape Step 1: Finite-support trimmed Misiurewicz measures on $X_n^{+}(F)$.} Fix $n \ge 1$. As $P_{\mathrm{top}}(X_n^{+}(F), \varphi) >\allowbreak p_n$, there exist arbitrarily large block lengths $L$ with $Z_L^{\mathrm{top}}(X_n^{+}(F), \varphi) > e^{L p_n}$; choose $L \ge 4 n^3$, a finite set $W \subseteq \{w \in \mathcal{A}^L : X_n^{+}(F) \cap [w] \neq \emptyset\}$, and witnesses $y^{(w)} \in X_n^{+}(F) \cap [w]$ with $Z_W = \sum_{w \in W} e^{S_L \varphi(y^{(w)})} \ge e^{L p_n}$. Define the finite Gibbs weights $p_w = e^{S_L \varphi(y^{(w)})} / Z_W$ ($w \in W$). By the exact Gibbs identity and subadditivity of coordinate marginals,
+
+\begin{equation}
+L p_n \le \log Z_W = \sum_{w \in W} \eta(p_w) + \sum_{j=0}^{L-1} E_j
+\le \sum_{j=0}^{L-1} (H_j + E_j), \tag{33}
+\end{equation}
+
+where $H_j$ is the Shannon entropy of the $j$-th coordinate marginal of $p$, while $E_j = \sum_{w \in W} p_w \varphi(\sigma^j y^{(w)}) \allowbreak\le \sum_{w \in W} p_w s(w_j) \le M_0$. By (32) with $E = \mathcal{A}$ (using $-s(a) \le M_0 - s(a)$, $M_0 - s(w_j) \le M_0 - \varphi(\sigma^j y^{(w)})$, $Q_E = 1$, and $\eta(1) = 0$), each coordinate obeys $H_j \le t (M_0 - E_j) + \max(0,\allowbreak \log Z_t)$. Summing over $0 \le j < L$ and combining with $\sum_{j=0}^{L-1} (M_0 - E_j) \le \sum_{j=0}^{L-1} H_j + L (M_0 - p_n)$ from (33) cancels $t \sum_j (M_0 - E_j)$ against $\sum_j (M_0 - E_j)$ with positive margin $1 - t > 0$, yielding the uniform deficit bound
+
+\begin{equation}
+\frac{1}{L} \sum_{j=0}^{L-1} \bigl( M_0 - E_j \bigr)
+\le \frac{\max(0, \log Z_t) + M_0 - p_1}{1 - t} = C_1, \tag{34}
+\end{equation}
+
+independent of $n$ and $L$, and simultaneously $\frac{1}{L} \sum_{j=0}^{L-1} H_j \le t C_1 + \max(0, \log Z_t) = C_1 - (M_0 - p_1) \le C_1$ (since $p_1 < P_{\infty} \le M_0$). Consider the $n$ pairwise disjoint boundary bands $B_q = [q n, (q + 1) n) \cup [L - (q + 2) n, L - q n) \subseteq [0, L)$ ($0 \le q < n$). Since $c_j = H_j + (M_0 - E_j) \ge 0$ sums to at most $2 C_1 L$, pigeonholing supplies $q \in \{0, \dots, n - 1\}$ with $\sum_{j \in B_q} c_j \le 2 C_1 L / n$. Set $I_q = [q n, L - (q + 1) n)$ (so $|I_q| \ge L/2$ and $|I_q| \ge 2 n^3$) and form the trimmed empirical probability measure
+
+\begin{equation}
+\mu_n = \frac{1}{|I_q|} \sum_{k \in I_q} \sum_{w \in W} p_w \, \delta_{\sigma^k y^{(w)}}. \tag{35}
+\end{equation}
+
+Then: (a) $\mu_n((X_n^{+}(F))^c) = 0$ and $|\mu_n(\sigma^{-1} U) - \mu_n(U)| \le 2 / |I_q| \le 1 / n^3$ for every Borel set $U$; (b) $\int (M_0 - \varphi) \, d\mu_n \le 2 C_1$ and $\int (M_0 - s(x_0)) \, d\mu_n \le 2 C_1$ uniformly in $n$; and (c) decomposing $I_q$ into residue classes modulo $m$ ($1 \le m \le n$) as in Misiurewicz \cite{r15}, applying subadditivity of Shannon entropy and concavity of $\eta$ on each $m$-cylinder, and bounding both boundary discrepancies via $\sum_{j \in B_q} c_j \le 2 C_1 L / n$, we obtain for every $1 \le m \le n$
+
+\begin{equation}
+H_{\mu_n}(m) + \int S_m \varphi \, d\mu_n
+\ge m \left( p_n - \frac{4 (M_0 + |p_n|) + 4 C_1 + 4 m (C_1 + M_0)}{n} \right). \tag{36}
+\end{equation}
+
+{\itshape Step 2: Tightness and Prokhorov extraction.} For any $R > 0$, the level set $B_R = \{a \in \mathcal{A} : M_0 - s(a) < R\}$ is finite because $\sum_{a \in \mathcal{A}} e^{t s(a)} < +\infty$ forces $s(a) \to -\infty$. By Markov's inequality, (a), and (b), for every $n \ge 1$ and $j \in \mathbb{Z}$, $\mu_n(\{x : x_j \notin B_R\}) \le 2 C_1 / R + 2 |j| / n^3$ (and bounded by $1$ for finitely many initial $n$, whose tails vanish individually since each $\mu_n$ is a probability measure on a countable discrete coordinate). Thus for every $\delta > 0$ and $j \in \mathbb{Z}$ there is a finite set $F_{j, \delta} \subseteq \mathcal{A}$ with $\sup_n \mu_n(\{x : x_j \notin F_{j, \delta}\}) \le \delta \cdot 2^{-|j|-2}$. The compact product $K_{\delta} = \prod_{j \in \mathbb{Z}} F_{j, \delta} \subseteq \mathcal{A}^{\mathbb{Z}}$ satisfies $\sup_n \mu_n(K_{\delta}^c) \le \delta$, so Prokhorov's theorem extracts a subsequence $\mu_{n_r}$ converging weakly to a Borel probability measure $\mu$ on $\mathcal{A}^{\mathbb{Z}}$.
+
+{\itshape Step 3: Support on $X$, shift invariance, and integrability.} For each fixed $k \in \mathbb{N}$, $X_k^{+}(F)$ is closed and $\mu_{n_r}(X_k^{+}(F)) = 1$ for all $n_r \ge k$, so portmanteau gives $\mu(X_k^{+}(F)) = 1$; intersecting over $k$ yields $\mu(X) = 1$. Continuity of $\sigma$ and (a) give $\sigma_{*} \mu = \mu$, so $\mu \in \mathcal{M}_{\sigma}^{1}(X)$. Uniform vanishing variation implies continuity of $M_0 - \varphi \ge 0$; truncating at height $R$ gives $\int \min(M_0 - \varphi, R) \, d\mu = \lim_{r \to \infty} \int \min(M_0 - \varphi, R) \, d\mu_{n_r} \le 2 C_1$, and monotone convergence as $R \to \infty$ gives $\int (M_0 - \varphi) \, d\mu \le 2 C_1$, hence $\varphi \in L^1(\mu)$ (since $|\varphi| \le M_0 + (M_0 - \varphi)$).
+
+{\itshape Step 4: Joint tail-entropy and tail-energy upper semicontinuity.} Fix any $m \ge 1$ and any finite set $B \subseteq \mathcal{A}$ containing a base symbol $a_0$ and large enough that $Z_{\mathcal{A} \setminus B}^{(t)} = \sum_{a \notin B} e^{t s(a)} \le 1$ and $s(a) \le -R$ for all $a \notin B$ (with $R > 0$). Partitioning $\mathcal{A}^m$ according to the clamped word $\pi_{a_0, B}(w) \in B^m$ and applying conditional-entropy subadditivity across the $m$ coordinates gives
+
+\begin{equation}
+H_{\mu_n}(m) \le \sum_{v \in B^m} \eta\bigl((\pi_{a_0, B})_{*} \mu_n([v])\bigr)
++ \sum_{j=0}^{m-1} \left( Q_{n, j}
++ \sum_{a \notin B} \eta\bigl(\mu_n(\{x_j = a\})\bigr) \right), \tag{37}
+\end{equation}
+
+where $Q_{n, j} = \mu_n(\{x_j \notin B\}) \le 2 C_1 / (M_0 + R) + 2 j / n^3$ (using $\eta(p) - \eta(p + q) = p \log(1 + q/p) + q \log(p + q) \le q$ for $0 < p \le p + q \le 1$ on the merged fiber $\{x_j = a_0\} \cup \{x_j \notin B\}$). Applying (32) on $E = \mathcal{A} \setminus B$ (where $\log Z_E^{(t)} \le 0$) and adding the tail integral $\int_{\{x_j \notin B\}} \varphi(\sigma^j x) \, d\mu_n \le \int_{\{x_j \notin B\}} s(x_j) \, d\mu_n$ produces
+
+\begin{equation}
+\begin{aligned}
+\sum_{a \notin B} \eta\bigl(\mu_n(\{x_j = a\})\bigr)
++ \int_{\{x_j \notin B\}} \varphi(\sigma^j x) \, d\mu_n
+&\le -(1 - t) \int_{\{x_j \notin B\}} \bigl(-s(x_j)\bigr) \, d\mu_n + \eta(Q_{n, j}) \\
+&\le \eta(Q_{n, j}),
+\end{aligned} \tag{38}
+\end{equation}
+
+since $1 - t > 0$ and $-s(x_j) \ge R > 0$ on $\{x_j \notin B\}$. On the clopen set $\{x_j \in B\}$, $M_0 - \varphi(\sigma^j x) \ge 0$ is continuous, so portmanteau yields $\limsup_{r \to \infty} \int_{\{x_j \in B\}} \varphi(\sigma^j x) \, d\mu_{n_r} \le \int_{\{x_j \in B\}} \varphi(\sigma^j x) \, d\mu$. Meanwhile, the first sum in (37) is a finite sum over clopen sets, so as $r \to \infty$ it converges to $\sum_{v \in B^m} \eta((\pi_{a_0, B})_{*} \mu([v])) \le H_{\mu}(m)$ (since $\eta$ is subadditive on $[0, 1]$, so coarsening any countable partition decreases Shannon entropy). Passing to $\limsup_{r \to \infty}$ in (36) therefore gives
+
+\begin{equation}
+H_{\mu}(m) + \sum_{j=0}^{m-1} \int_{\{x_j \in B\}} \varphi(\sigma^j x) \, d\mu
++ m \sup_{0 \le j < m} \limsup_{r \to \infty} \bigl(Q_{n_r, j} + \eta(Q_{n_r, j})\bigr)
+\ge m P_{\infty}. \tag{39}
+\end{equation}
+
+Now exhaust $\mathcal{A}$ by $B \uparrow \mathcal{A}$ (sending $R \to +\infty$): we have $\sup_{r} Q_{n_r, j} \to 0$ (up to $2 j / n_r^3 \to 0$), $\mu(\{x_0 \notin B\}) \to 0$, and $\int_{\{x_j \in B\}} \varphi(\sigma^j x) \, d\mu \to \int \varphi(\sigma^j x) \, d\mu = \int \varphi \, d\mu$ by dominated convergence since $\varphi \in L^1(\mu)$. Thus $H_{\mu}(m)/m + \int \varphi \, d\mu \ge P_{\infty}$ for every $m \ge 1$. Taking the infimum over $m \ge 1$ gives $h_{\mu}(\sigma) + \int \varphi \, d\mu \ge P_{\infty}$, proving (30) and certifying that $\mu$ is an equilibrium state for $(X, \varphi)$.
+\end{proof}
+
+\subsection{Hereditary seven-way coincidence and automatic summability on the spacing shift}
+
+\par\medskip\noindent\textbf{Theorem 4.2} (\leandecl{hereditary\_\allowbreak{}seven\_\allowbreak{}way\_\allowbreak{}coincidence}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L6164}). {\itshape Let $\mathcal{A}$ be countable, nonempty, and discrete, let $X \subseteq \mathcal{A}^{\mathbb{Z}}$ be nonempty with forbidden presentation $F$ and transition presentation $(T, N)$, and suppose $(X, T)$ is strongly transition mixing, $X$ is hereditary at $a_0 \in \mathcal{A}$, and $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$ is locally H\"older and strongly one-symbol summable. Writing $P = P_{\mathrm{var}}(X, \varphi) < +\infty$, all seven pressures coincide with $P$:}
+
+\begin{equation}
+\begin{aligned}
+\lim_{n \to \infty} P_{\mathrm{top}}(X_n^{-}(T), \varphi)
+&= \lim_{n \to \infty} P_G(X_n^{-}(T), \varphi)
+= \lim_{n \to \infty} P_G(X_n^{+}(F), \varphi)
+= \lim_{n \to \infty} P_{\mathrm{top}}(X_n^{+}(F), \varphi) \\
+&= P_G(X, \varphi) = P_G^{\mathrm{ret}}(X, \varphi) = P_{\mathrm{top}}(X, \varphi) = P,
+\end{aligned} \tag{40}
+\end{equation}
+
+{\itshape and if $P > -\infty$ then $(X, \varphi)$ possesses an equilibrium state.}
+
+\begin{proof}
+Since local H\"older continuity implies uniform vanishing variation, Theorem 4.1 implies that $\inf_n P_{\mathrm{top}}(X_n^{+}(F),\allowbreak \varphi) = P_{\mathrm{top}}(X,\allowbreak \varphi) = P < +\infty$ and existence of an equilibrium state whenever $P > -\infty$. In view of the universal inequalities in Theorem 2.2, every assertion in (40) follows once we prove $P \le \sup_n P_G(X_n^{-}(T),\allowbreak \varphi)$ when $P > -\infty$.
+
+Fix any $\mu \in \mathcal{M}_{\sigma}^{1}(X)$ with $\varphi \in L^1(\mu)$; we show that $h_{\mu}(\sigma) + \int \varphi \, d\mu \le \sup_n P_G(X_n^{-}(T), \varphi)$. Notice first that taking $A = \{a_0\}$ in heredity maps any $x \in X$ to $a_0^{\mathbb{Z}} \in X$. Exhaust $\mathcal{A}$ by an increasing sequence of finite subsets $A_k \uparrow \mathcal{A}$ with $a_0 \in A_k$, and push $\mu$ forward along the measurable clamping map $\pi_k = \pi_{a_0, A_k}$: $\mu_k = (\pi_k)_{*} \mu$. Because $\pi_k$ commutes with $\sigma$ and $\pi_k(X) \subseteq X$ by heredity, $\mu_k$ is a shift-invariant probability measure supported on the finite-alphabet subshift $X^{(A_k)} = \{x \in X : \forall j,\ x_j \in A_k\}$.
+
+{\itshape Step 1: Approximation of entropy and integral under clamping.} We claim that $\liminf_{k \to \infty} h_{\mu_k}(\sigma) \ge h_{\mu}(\sigma)$ and $\lim_{k \to \infty} \int \varphi \, d\mu_k = \int \varphi \, d\mu$. For the integral, for every $x \in \mathcal{A}^{\mathbb{Z}}$, $(\pi_k x)_j \to x_j$ in the discrete topology for each $j$ (once $x_j \in A_k$), so $\varphi(\pi_k x) \to \varphi(x)$ pointwise. In addition, $\varphi$ is locally H\"older with constants $(C, \theta)$: if $x_0 \in A_k$ then $(\pi_k x)_0 = x_0$, so $|\varphi(\pi_k x) - \varphi(x)| \le C$ and $|\varphi(\pi_k x)| \le |\varphi(x)| + C$; if $x_0 \notin A_k$ then $(\pi_k x)_0 = a_0$, so $|\varphi(\pi_k x)| \le |\varphi(a_0^{\mathbb{Z}})| + C$. Thus $|\varphi \circ \pi_k| \le |\varphi| + |\varphi(a_0^{\mathbb{Z}})| + 2 C \in L^1(\mu)$, and dominated convergence yields $\int \varphi \, d\mu_k = \int (\varphi \circ \pi_k) \, d\mu \to \int \varphi \, d\mu$. For the entropy, fix $k$ and any larger finite set $B_N \supseteq A_k$. For each $L \ge 1$, the map $B_N^L \to A_k^L$ induced by $a \mapsto a$ ($a \in A_k$), $a \mapsto a_0$ ($a \notin A_k$) exhibits the $A_k^L$-partition of $\mu_k$ as a coarsening of the $B_N^L$-partition of $\mu_N$, so subadditivity of conditional Shannon entropy and shift invariance give
+
+\begin{equation}
+\frac{1}{L} H_{\mu_N}(L) - \frac{1}{L} H_{\mu_k}(L)
+\le H\bigl( (\mu_N)_0 \mid \pi_k \bigr)
+= \sum_{c \in B_N \setminus A_k} \eta(\mu([c]))
++ \eta\bigl(\mu([a_0])\bigr) + \eta(\varepsilon_{k, N})
+- \eta\bigl(\mu([a_0]) + \varepsilon_{k, N}\bigr), \tag{41}
+\end{equation}
+
+where $\varepsilon_{k, N} = \sum_{c \in B_N \setminus A_k} \mu([c]) \le \mu(\{x_0 \notin A_k\})$. Letting $N \to \infty$ (since $H_{\mu}(1) < +\infty$ by Theorem 2.4 and $H_{\mu_N}(L) \to H_{\mu}(L)$ up to the tail $\sum_{c \notin B_N} \eta(\mu([c])) \to 0$) and then $L \to \infty$ gives $h_{\mu}(\sigma) - h_{\mu_k}(\sigma) \le \sum_{c \notin A_k} \eta(\mu([c])) + |\eta(\mu([a_0]) + \delta_k) - \eta(\mu([a_0]))| + \eta(\delta_k)$ where $\delta_k = \mu(\{x_0 \notin A_k\}) \to 0$. Because $H_{\mu}(1) = \sum_{c \in \mathcal{A}} \eta(\mu([c])) < +\infty$ and $\eta$ is continuous at $\mu([a_0])$, the right-hand side tends to $0$ as $k \to \infty$.
+
+By Theorem 2.4 applied to $\mu_k$ on $X^{(A_k)}$, $h_{\mu_k}(\sigma) + \int \varphi \, d\mu_k \le P_{\mathrm{top}}(X^{(A_k)}, \varphi)$ (and $\varphi \in L^1(\mu_k)$ since $\varphi$ is bounded on $\{x : x_0 \in A_k\}$).
+
+{\itshape Step 2: Closing finite-alphabet words into periodic orbits of $X_{n_1}^{-}(T)$.} Fix a finite set $A = A_k \ni a_0$. Let $M = \max(1, \max_{a \in A} N(a))$ and let $\mathcal{P}_A \subseteq A^M$ be the finite set of $X$-admissible length-$M$ words in $A$. For each $p \in \mathcal{P}_A$, strong transition mixing produces a left bridge $v_L(p)$ such that $[a_0] \, v_L(p) \, p$ is $X$-admissible and history-free after index $1$, and a right bridge $v_R(p)$ such that $p \, v_R(p) \, [a_0]$ is $X$-admissible and history-free after index $M$. For every $L \ge M$ and every $X^{(A)}$-admissible word $w \in A^L$ with prefix $p = w_{0 \dots M-1} \in \mathcal{P}_A$ and suffix $q = w_{L-M \dots L-1} \in \mathcal{P}_A$, form the periodic point $z(w)$ repeating the cycle $B(w) = [a_0] \, v_L(p) \, w \, v_R(q)$ of length $P(p, q) = L + 1 + |v_L(p)| + |v_R(q)|$. Every transition check inside $B(w)$ (and across the wraparound into $a_0$) is verified by a uniformly bounded transition index $i < n_1$ independent of $L$ and $w$: positions in $v_L(p) \, p$ use the history-freeness of $[a_0] \, v_L(p) \, p$; positions $t \ge M$ in $w$ have $w_t \in A$, hence lookback $\le N(w_t) \le M$ lying entirely inside $w$, covered by the finite-alphabet absorption index $n_0$ for $X^{(A)}$; and positions in $v_R(q)$ and the wraparound $a_0$ use the history-freeness of $q \, v_R(q) \, [a_0]$ after $M$. Thus $z(w) \in X_{n_1}^{-}(T)$, $\sigma^{P(p, q)} z(w) = z(w)$, and $z(w)_0 = a_0$, and for fixed $(p, q)$ the map $w \mapsto z(w)$ is injective. By local H\"older continuity (summing the geometric series $\sum_{t=0}^{L-1} C (\theta^t + \theta^{L-1-t}) \le 2 C / (1 - \theta)$) and bounding $\varphi$ below by a finite constant $m_{\varphi} \le 0$ on the finite combined alphabet of $A$ and all bridges $\{v_L(p), v_R(p) : p \in \mathcal{P}_A\}$, we have $S_L \varphi(x) \le K_0 + S_{P(p, q)} \varphi(z(w))$ for every $x \in X^{(A)} \cap [w]$, with $K_0$ independent of $L$ and $w$. Summing over $(p, q) \in \mathcal{P}_A^2$ gives
+
+\begin{equation}
+Z_L^{\mathrm{top}}(X^{(A)}, \varphi)
+\le e^{K_0} \sum_{(p, q) \in \mathcal{P}_A^2}
+Z_{L + g(p, q)}^{G}(X_{n_1}^{-}(T), \varphi, a_0) \qquad (\forall L \ge M), \tag{42}
+\end{equation}
+
+where $g(p, q) = 1 + |v_L(p)| + |v_R(q)|$ belongs to a finite index set, implying $P_{\mathrm{top}}(X^{(A)}, \varphi) \le P_G(X_{n_1}^{-}(T), \varphi, a_0) \le \sup_n P_G(X_n^{-}(T), \varphi)$. Letting $k \to \infty$ completes the proof.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 4.3} (\leandecl{renewalShift\_\allowbreak{}var1\_\allowbreak{}finite\_\allowbreak{}coincidence}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L6714}). {\itshape Let $F$ be any forbidden presentation and $(T, N)$ any strongly transition mixing transition presentation of $X_{\mathrm{ren}}$. If $\varphi : \mathbb{N}^{\mathbb{Z}} \to \mathbb{R}$ is locally H\"older and there exist $n_0 \in \mathbb{N}$ and $t \in (0, 1)$ with $P_G(X_{n_0}^{+}(F), t \varphi) < +\infty$, then $\varphi$ is strongly one-symbol summable and $P^{-}(X_{\mathrm{ren}}, T, \varphi) = P^{+}(X_{\mathrm{ren}}, F, \varphi) = P_{\mathrm{var}}(X_{\mathrm{ren}}, \varphi) < +\infty$.}
+
+\begin{proof}
+In view of Theorems 3.1 and 4.2, it suffices to deduce strong one-symbol summability of $\varphi$ from $P_G(X_{n_0}^{+}(F), t \varphi) < +\infty$. Let $(C, \theta)$ be the local H\"older constants of $\varphi$, and put $s(a) = \varphi(a^{\mathbb{Z}}) + C$, so $\varphi(x) \le s(x_0)$ for all $x \in \mathbb{N}^{\mathbb{Z}}$. Choose $B_0 \ge 1$ exceeding every symbol occurring in $F(0), \dots, F(n_0 - 1)$, so the entire tail full shift $\{a \in \mathbb{N} : a \ge B_0\}^{\mathbb{Z}}$ is contained in $X_{n_0}^{+}(F)$. If $\sum_{a=0}^{\infty} e^{t s(a)} = +\infty$, then for every $R > 0$ there is a finite subset $S \subseteq \{a : a \ge B_0\}$ with $\sum_{a \in S} e^{t \varphi(a^{\mathbb{Z}})} \ge e^{t C} R$; taking all $L$-periodic orbits with $x_0 = B_0$ and $x_1, \dots, x_{L-1} \in S$ (each lying in $X_{n_0}^{+}(F)$ with $t \varphi(\sigma^k x) \ge t \varphi(x_k^{\mathbb{Z}}) - t C$) yields $Z_L^{G}(X_{n_0}^{+}(F), t \varphi, B_0) \ge e^{t (\varphi(B_0^{\mathbb{Z}}) - C)} R^{L-1}$ for all $L \ge 2$, so $P_G(X_{n_0}^{+}(F), t \varphi) \ge \log R$. Since $R > 0$ is arbitrary, this contradicts $P_G(X_{n_0}^{+}(F), t \varphi) < +\infty$.
+\end{proof}
+
+\section{The $3$-Adic Cascade Shift: One-Symbol Exponentially Summable Disproof}
+
+\subsection{Construction, presentations, and topological mixing}
+
+Theorem 4.3 shows that separating $P^{-}$ from $P^{+}$ with a locally H\"older, strongly one-symbol summable potential requires a non-hereditary mechanism in which high symbols unlock low-cost configurations of low symbols that become exponentially costly whenever the alphabet is truncated to any finite set.
+
+Let $\mathcal{A}_{\mathrm{cas}} = \{\mathtt{0}, \mathtt{1}\} \cup \{\ell_m : m \in \mathbb{N}\}$ (\leandecl{CascadeSym}) with discrete topology. Say a word $w \in \mathcal{A}_{\mathrm{cas}}^{*}$ is {\itshape $m$-window valid} (\leandecl{cascadeWindowValid}) if $|w| = 3^{m+2}$ and either (i) $\ell_r$ occurs in $w$ for some $r \ge m + 1$, or (ii) the number of entries equal to $\mathtt{0}$ in $w$ is at least $3^{m+1}$. Define the {\itshape $3$-adic cascade shift} (\leandecl{cascadeShift}) by
+
+\begin{equation}
+X_{\mathrm{cas}} = \left\{ x \in \mathcal{A}_{\mathrm{cas}}^{\mathbb{Z}} :
+\forall j \in \mathbb{Z},\ \forall m \in \mathbb{N},\ x_j = \ell_m \implies
+(x_{j - 3^{m+2}}, \dots, x_{j - 1}) \text{ is } m\text{-window valid} \right\}, \tag{43}
+\end{equation}
+
+with level-$M$ truncations $X_{\mathrm{cas}}^{(M)} = \{x \in X_{\mathrm{cas}} : x_j = \ell_r \implies r < M\}$ (\leandecl{cascadeTrunc}) and memory function $N_{\mathrm{cas}}(\mathtt{0}) = N_{\mathrm{cas}}(\mathtt{1}) = 1$, $N_{\mathrm{cas}}(\ell_m) = 3^{m+2}$ (\leandecl{cascadeMemory}). Using the bijection $\delta : \mathbb{N} \to \mathcal{A}_{\mathrm{cas}}$ given by $\delta(0) = \mathtt{0}$, $\delta(1) = \mathtt{1}$, $\delta(r + 2) = \ell_r$ (\leandecl{decodeCascadeSym}) and base-$b$ word decoding (\leandecl{decodeCascadeWord}), notice that a window $w$ of length $3^{m+2}$ violates $m$-window validity if and only if every symbol of $w$ lies in the finite subalphabet $\{\mathtt{0}, \mathtt{1}, \ell_0, \dots, \ell_m\} = \delta(\{0, \dots, m + 2\})$ and $w$ contains strictly fewer than $3^{m+1}$ copies of $\mathtt{0}$. Thus the countable list $F_{\mathrm{cas}}$ (\leandecl{cascadeForbidden}) enumerating all pairs $w \, [\ell_m]$ over $m \in \mathbb{N}$ and base-$(m+3)$ codes of windows $w$ with $\#_{\mathtt{0}}(w) < 3^{m+1}$ (using $\mathtt{1}^{3^{m+2}} [\ell_m]$ as a valid fallback when $\#_{\mathtt{0}}(w) \ge 3^{m+1}$) is a forbidden presentation of $X_{\mathrm{cas}}$. Dually, $T_{\mathrm{cas}}$ (\leandecl{cascadeTransition}) enumerates $([\delta(k)], \mathtt{0})$ at $3 k$, $((\delta(k)), \mathtt{1})$ at $3 k + 1$, and all $m$-window valid pairs $(w, \ell_m)$ (decoded in arbitrary finite bases $b \ge 1$) at $3 k + 2$, with lookback $|w| = N_{\mathrm{cas}}(a)$ for every transition $(w, a)$.
+
+\par\medskip\noindent\textbf{Theorem 5.1} (\leandecl{cascadeShift\_\allowbreak{}presentations\_\allowbreak{}and\_\allowbreak{}mixing}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L7085}). {\itshape The cascade shift $X_{\mathrm{cas}}$ is a subshift, $F_{\mathrm{cas}}$ is a forbidden presentation of $X_{\mathrm{cas}}$, $(T_{\mathrm{cas}}, N_{\mathrm{cas}})$ is a transition presentation of $X_{\mathrm{cas}}$, $(X_{\mathrm{cas}}, T_{\mathrm{cas}})$ is strongly transition mixing, $X_{\mathrm{cas}}$ does not possess bounded memory, and both $X_{\mathrm{cas}}$ and every upper shift $X_n^{+}(F_{\mathrm{cas}})$ ($n \in \mathbb{N}$) are topologically mixing.}
+
+\begin{proof}
+The presentation equivalences follow directly from the base-$b$ encoding/decoding identities, and $\mathtt{0}^{\mathbb{Z}}, \mathtt{1}^{\mathbb{Z}} \in X_{\mathrm{cas}}$. Given any two nonempty $X_{\mathrm{cas}}$-admissible words $a, b$, let $M$ exceed the level of every symbol $\ell_m$ appearing in $b$. For every $r \ge 3^{M+2}$, the concatenation $a \, \mathtt{0}^r \, [\ell_M] \, b$ is $X_{\mathrm{cas}}$-admissible (extending on the left by a witness of $a$ and on the right by $\mathtt{1}^{\mathbb{N}}$): the bridge symbol $\ell_M$ is validated via clause (ii) by the $3^{M+2}$ immediately preceding copies of $\mathtt{0}$, while each $\ell_m$ occurring in $b$ (so $m < M$) at offset $t \ge 0$ either has $t \ge 3^{m+2}$ (so its preceding $3^{m+2}$-window lies inside $b$ and is valid by admissibility of $b$) or has $t < 3^{m+2}$ (so its preceding $3^{m+2}$-window contains $\ell_M$ with $M \ge m + 1$ and is valid via clause (i)). In addition, $a \, \mathtt{0}^r \, [\ell_M] \, b$ is history-free after $|a|$ with respect to $T_{\mathrm{cas}}$ because every $\mathtt{0}$ has lookback $1$, $\ell_M$ has lookback $3^{M+2} \le r$ lying inside $\mathtt{0}^r$, and every $\ell_m$ in $b$ has lookback $3^{m+2} \le 3^{M+1} < r + 1$ lying inside $\mathtt{0}^r \, [\ell_M] \, b$. This establishes strong transition mixing and, since $r$ may be any integer $\ge 3^{M+2}$ (using $\mathtt{0}$-padding on $X_n^{+}(F_{\mathrm{cas}})$ with $M$ also exceeding the level of every $F_{\mathrm{cas}}(i)$, $i < n$), topological mixing of $X_{\mathrm{cas}}$ and of every $X_n^{+}(F_{\mathrm{cas}})$. Finally, if $(T, N)$ were a transition presentation with $N(s) \le K$ for all $s$, pick $m$ with $3^{m+2} > K$; the configuration with $\ell_m$ at $0$, $\mathtt{0}$ on $[-3^{m+2}, -1]$, and $\mathtt{1}$ elsewhere belongs to $X_{\mathrm{cas}}$, so substituting $\mathtt{1}$ on $[-3^{m+2}, -K - 1]$ (more than $2 \cdot 3^{m+1}$ sites once $3^{m+1} > K$) preserves all transition checks of length $\le K$ while dropping the zero count below $3^{m+1}$ with no $\ell_r$ ($r \ge m + 1$) present, a contradiction.
+\end{proof}
+
+Note that $X_{\mathrm{cas}}$ is {\itshape not} hereditary at any symbol: clamping high levels $\ell_r$ ($r \ge 1$) to $\mathtt{1}$ or $\ell_0$ destroys clause (i) for $\ell_0$, whereas clamping $\ell_r$ to $\mathtt{0}$ fails at high levels: for $M \ge 2$, clamping $\ell_r$ ($r \ge M$) to $\mathtt{0}$ on the $3$-adic ruler orbit produces density $3^{-M} \ll 1/3$ of zeros in windows of length $3^{M+1}$, violating clause (ii) for $\ell_{M-1}$.
+
+\subsection{Vitali zero-charging versus the $3$-adic ruler orbit}
+
+Consider the one-symbol locally constant potential $\varphi_A$ ($A > 0$) defined in (9) (\leandecl{cascadePotential}). Its mechanism rests on two quantitative lemmas.
+
+\par\medskip\noindent\textbf{Lemma 5.1} (Discrete Vitali zero-charging on finite-level truncations). {\itshape For every $M \in \mathbb{N}$, every $x \in X_{\mathrm{cas}}^{(M)}$, and every $L \in \mathbb{N}$,}
+
+\begin{equation}
+\#\{j \in [0, L) : x_j = \ell_0\}
+\le 2 \cdot 3^{M+1} + 9 \, \#\{j \in [0, L) : x_j = \mathtt{0}\}. \tag{44}
+\end{equation}
+
+\begin{proof}
+Set $R = 3^{M+1}$, so at most $2 R = 2 \cdot 3^{M+1}$ level-$0$ hits lie in $[0, 2 R)$. For each interior hit $j_0 \in [2 R, L)$ with $x_{j_0} = \ell_0$, construct a descending chain by induction on $m = 0, 1, \dots, M - 1$: since $x \in X_{\mathrm{cas}}^{(M)}$, if the window $[j_m - 3^{m+2}, j_m)$ preceding $x_{j_m} = \ell_m$ does not satisfy clause (ii), it must contain some $j_{m+1} \in [j_m - 3^{m+2}, j_m)$ with $x_{j_{m+1}} = \ell_{r}$ for some $m + 1 \le r < M$. Because no symbol $\ell_r$ with $r \ge M$ exists anywhere in $x$, this ascent {\itshape must} terminate after finitely many steps at some pair $(p, r)$ with $0 \le r < M$, $x_p = \ell_r$, and clause (ii) holding on $I(p, r) = [p - 3^{r+2}, p)$, i.e., $\#\{t \in I(p, r) : x_t = \mathtt{0}\} \ge 3^{r+1}$. In addition, tracking total leftward displacement gives
+
+\begin{equation}
+0 \le j_0 - p \le \sum_{m=0}^{r-1} 3^{m+2} = \frac{9 (3^r - 1)}{2} < \frac{1}{2} \cdot 3^{r+2},
+\tag{45}
+\end{equation}
+
+and since $r \le M - 1$ implies $3^{r+2} \le 3^{M+1} = R$, we have $p - 3^{r+2} > j_0 - \frac{3}{2} R > 0$ and $p \le j_0 < L$, so every witness interval satisfies $I(p, r) \subseteq [0, L)$.
+
+Let $\mathcal{C}$ be the finite collection of witness intervals $I_{\alpha} = [a_{\alpha}, a_{\alpha} + \ell_{\alpha}) \subseteq [0, L)$ thus obtained for all $j_0 \in [2 R, L)$ with $x_{j_0} = \ell_0$, where each $\ell_{\alpha} = 3^{r_{\alpha} + 2}$ satisfies $\#_{\mathtt{0}}(I_{\alpha}) \ge \ell_{\alpha} / 3$. Extract a greedy Vitali subcollection $\mathcal{D} \subseteq \mathcal{C}$ by repeatedly selecting a remaining interval $I_{\beta}$ of maximum length $\ell_{\beta}$ and discarding all intervals in $\mathcal{C}$ that intersect $I_{\beta}$. Then the intervals in $\mathcal{D}$ are pairwise disjoint subsets of $[0, L)$, and every $I_{\alpha} \in \mathcal{C}$ intersects some $I_{\beta} \in \mathcal{D}$ with $\ell_{\beta} \ge \ell_{\alpha}$. For each $j_0 \in [2 R, L)$ with $x_{j_0} = \ell_0$, its witness $I_{\alpha} = [a_{\alpha}, a_{\alpha} + \ell_{\alpha})$ satisfies $a_{\alpha} \le j_0 < a_{\alpha} + \frac{3}{2} \ell_{\alpha}$ by (45), and since $I_{\alpha}$ meets $I_{\beta} = [a_{\beta}, a_{\beta} + \ell_{\beta})$ with $\ell_{\alpha} \le \ell_{\beta}$ (so $a_{\beta} - \ell_{\alpha} + 1 \le a_{\alpha} \le a_{\beta} + \ell_{\beta} - 1$), we have $a_{\beta} + 1 \le a_{\alpha} + \ell_{\alpha} \le j_0 < a_{\alpha} + \frac{3}{2} \ell_{\alpha} < a_{\beta} + \frac{5}{2} \ell_{\beta} < a_{\beta} + 3 \ell_{\beta}$ (using $p = a_{\alpha} + \ell_{\alpha} \le j_0$, $a_{\alpha} < a_{\beta} + \ell_{\beta}$, and $\ell_{\alpha} \le \ell_{\beta}$), hence $a_{\beta} < j_0 \le a_{\beta} + 3 \ell_{\beta}$, placing every such $j_0$ in an integer interval of cardinality at most $3 \ell_{\beta}$. Summing over the pairwise disjoint collection $\mathcal{D}$ inside $[0, L)$ yields
+
+\begin{equation}
+\#\{j \in [2 R, L) : x_j = \ell_0\}
+\le \sum_{I_{\beta} \in \mathcal{D}} 3 \ell_{\beta}
+\le \sum_{I_{\beta} \in \mathcal{D}} 9 \, \#_{\mathtt{0}}(I_{\beta})
+\le 9 \, \#\{j \in [0, L) : x_j = \mathtt{0}\}, \tag{46}
+\end{equation}
+
+and adding the at most $2 R = 2 \cdot 3^{M+1}$ indices in $[0, 2 R)$ proves (44).
+\end{proof}
+
+\par\medskip\noindent\textbf{Lemma 5.2} (Exact Birkhoff sum of the $3$-adic profile). {\itshape For $n \ge 1$ let $v_3(n)$ be the $3$-adic valuation of $n$, and for $M \ge 1$ and $L = 3^{M+1}$ define $u_M(0) = M$ and $u_M(k) = v_3(k)$ for $1 \le k < 3^{M+1}$. Setting $w_A(0) = A$ and $w_A(r) = -(r + 1)$ for $r \ge 1$, one has}
+
+\begin{equation}
+\sum_{k=0}^{3^{M+1} - 1} w_A\bigl(u_M(k)\bigr)
+= 3^{M+1} \left( \frac{2}{3} A - \frac{5}{6} \right) + \frac{3}{2}. \tag{47}
+\end{equation}
+
+\begin{proof}
+Among the $3^{M+1}$ residues $k \in \{0, \dots, 3^{M+1} - 1\}$, precisely $2 \cdot 3^{M}$ are not divisible by $3$ (contributing $w_A(0) = A$), for each $1 \le r \le M$ precisely $2 \cdot 3^{M - r}$ have $v_3(k) = r$ (contributing $-(r + 1)$), and $k = 0$ contributes $w_A(M) = -(M + 1)$. Partitioning into $k \not\equiv 0 \pmod{3}$ and $k = 3 q$ ($0 \le q < 3^M$) gives by induction on $M \ge 1$: at $M = 1$ ($L = 9$), six residues score $A$ and $k \in \{0, 3, 6\}$ each score $-2$, giving $6 A - 6 = 9 \bigl(\frac{2}{3} A - \frac{5}{6}\bigr) + \frac{3}{2}$; and passing from $M$ to $M + 1$ adds $2 \cdot 3^{M+1} A$ for $k \not\equiv 0 \pmod{3}$ while the $3^{M+1}$ multiples $k = 3 q$ shift every valuation up by $1$, converting $2 \cdot 3^M$ zeros of $q$ from $A$ to $-2$ and decreasing the remaining $3^M$ values by $1$, so the sum becomes $2 \cdot 3^{M+1} A + \bigl[3^{M+1}(\frac{2}{3} A - \frac{5}{6}) + \frac{3}{2}\bigr] - 2 \cdot 3^M (A + 1) - 3^{M+1} = 3^{M+2}\bigl(\frac{2}{3} A - \frac{5}{6}\bigr) + \frac{3}{2}$.
+
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 5.2} (\leandecl{cascadeShift\_\allowbreak{}oneSymbol\_\allowbreak{}summable\_\allowbreak{}disproof}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L7664}). {\itshape For every $A > 0$, let $\varphi_A$ be the one-symbol potential (9), and set $c(A) = \log(5/2)$ if $A \ge 2$ and $c(A) = \log(7/2)$ if $0 < A < 2$. Then:}
+
+\begin{enumerate}
+
+\item {\itshape $\varphi_A$ is continuous, locally H\"older, uniformly vanishing-variation, bounded above, uniformly one-symbol summable, and strongly one-symbol summable;}
+
+\item {\itshape for every $n \in \mathbb{N}$ and $s \in \mathcal{A}_{\mathrm{cas}}$, $P_G(X_n^{+}(F_{\mathrm{cas}}), \varphi_A, s) = P_G(X_n^{+}(F_{\mathrm{cas}}), \varphi_A) < +\infty$;}
+
+\item {\itshape for every transition presentation $(T,\allowbreak N)$ of $X_{\mathrm{cas}}$, we have $\sup_n P_{\mathrm{top}}(X_n^{-}(T),\allowbreak \varphi_A) \le c(A)$ and $\exists n,\ P_{\mathrm{top}}(X_n^{-}(T),\allowbreak \varphi_A) > -\infty$, and in addition $P_G(X_{\mathrm{cas}},\allowbreak \varphi_A) \le c(A)$;}
+
+\item {\itshape $\frac{2}{3} A - \frac{5}{6} \le P_G^{\mathrm{ret}}(X_{\mathrm{cas}}, \varphi_A) \le P_{\mathrm{var}}(X_{\mathrm{cas}}, \varphi_A) = P_{\mathrm{top}}(X_{\mathrm{cas}}, \varphi_A) < +\infty$, and $(X_{\mathrm{cas}}, \varphi_A)$ possesses an equilibrium state;}
+
+\item {\itshape for every forbidden presentation $F$ of $X_{\mathrm{cas}}$, $\frac{2}{3} A - \frac{5}{6} \le \inf_n P_G(X_n^{+}(F),\allowbreak \varphi_A)$ and $\inf_n P_{\mathrm{top}}(X_n^{+}(F),\allowbreak \varphi_A) = P_{\mathrm{var}}(X_{\mathrm{cas}},\allowbreak \varphi_A)$.}
+
+\end{enumerate}
+
+\begin{proof}
+(1) Since $\varphi_A(x)$ depends only on $x_0$, we have $\varphi_A(x) = \varphi_A(y)$ whenever $x_0 = y_0$, giving continuity, local H\"older continuity (with $C = 1$, $\theta = 1/2$), and uniform vanishing variation ($K = 0$). Since $-10 A < 0 < A$ and $-(m + 2) < 0$, $\varphi_A$ is bounded above by $A$. Taking $s(\mathtt{0}) = -10 A$, $s(\mathtt{1}) = 0$, $s(\ell_0) = A$, $s(\ell_{m+1}) = -(m + 2)$ and $t = 1/2 \in (0, 1)$, the series $\sum_{s \in \mathcal{A}_{\mathrm{cas}}} e^{s(s)/2} = e^{-5 A} + 1 + e^{A/2} + e^{-1}/(1 - e^{-1/2}) < +\infty$ establishes strong (hence uniform) one-symbol summability.
+
+(2) Finiteness follows from Theorems 2.2 and 2.4. For cylinder independence on $X_n^{+}(F_{\mathrm{cas}})$ between any $s, b \in \mathcal{A}_{\mathrm{cas}}$, choose $M$ above the levels of $s$, $b$, and all $F_{\mathrm{cas}}(i)$ ($i < n$), put $K = 3^{M+2}$, and embed each $L$-periodic orbit $y \in X_n^{+}(F_{\mathrm{cas}})$ with $y_0 = b$ injectively into the $(L + 2 K + 3)$-periodic orbit repeating $[s] \, \mathtt{0}^K \, [\ell_M] \, y_{0 \dots L-1} \, \mathtt{0}^K \, [\ell_M]$, which lies in $X_n^{+}(F_{\mathrm{cas}})$ (both copies of $\ell_M$ are validated by $\mathtt{0}^K$, and every window of length $3^{m+2}$ with $m < M$ starting before $y_{0 \dots L-1}$ or $s$ contains $\ell_M$) and changes the Birkhoff sum by an exact $L$-independent constant.
+
+(3) Define the penalized one-symbol profile $\widetilde{\psi}(\mathtt{0}) = -A$, $\widetilde{\psi}(\mathtt{1}) = \widetilde{\psi}(\ell_0) = 0$, and $\widetilde{\psi}(\ell_{m+1}) = -(m + 2)$. Observe that $\varphi_A(x) - \widetilde{\psi}(x_0)$ equals $+A$ when $x_0 = \ell_0$, $-9 A$ when $x_0 = \mathtt{0}$, and $0$ otherwise. Therefore, for every $M \in \mathbb{N}$, $L \in \mathbb{N}$, and $x \in X_{\mathrm{cas}}^{(M)}$, Lemma 5.1 implies
+
+\begin{equation}
+S_L \varphi_A(x)
+= \sum_{k=0}^{L-1} \widetilde{\psi}(x_k)
++ A \, \#\{j < L : x_j = \ell_0\} - 9 A \, \#\{j < L : x_j = \mathtt{0}\}
+\le 2 A \cdot 3^{M+1} + \sum_{k=0}^{L-1} \widetilde{\psi}(x_k). \tag{48}
+\end{equation}
+
+Summing $e^{S_L \varphi_A}$ over all $X_{\mathrm{cas}}^{(M)}$-admissible words of length $L$ yields
+
+\begin{equation}
+Z_L^{\mathrm{top}}(X_{\mathrm{cas}}^{(M)}, \varphi_A)
+\le e^{2 A \cdot 3^{M+1}} \left( e^{-A} + 2 + \sum_{m=0}^{\infty} e^{-(m+2)} \right)^L. \tag{49}
+\end{equation}
+
+Since $\sum_{m=0}^{\infty} e^{-(m+2)} = \frac{e^{-2}}{1 - e^{-1}} = \frac{1}{e^2 - e} < \frac{4}{15}$ (as $e > 1 + 1 + \frac{1}{2} + \frac{1}{6} = \frac{8}{3}$ and $e^2 - e > \frac{15}{4}$) and $e^{-2} < \frac{7}{30}$, the base in (49) is strictly below $2 + \frac{7}{30} + \frac{4}{15} = \frac{5}{2}$ for $A \ge 2$, and strictly below $3 + \frac{4}{15} < \frac{7}{2}$ for $0 < A < 2$. Dividing the logarithm by $L$ and letting $L \to \infty$ kills the additive constant $2 A \cdot 3^{M+1}$ and proves $P_{\mathrm{top}}(X_{\mathrm{cas}}^{(M)}, \varphi_A) \le c(A)$ for every $M \in \mathbb{N}$. Every lower shift $X_n^{-}(T)$ uses only finitely many symbols, hence lies in $X_{\mathrm{cas}}^{(M_n)}$ for some $M_n$, giving $\sup_n P_{\mathrm{top}}(X_n^{-}(T), \varphi_A) \le c(A)$, while absorption of $\{\mathtt{1}^{\mathbb{Z}}\}$ into some $X_{n_0}^{-}(T)$ gives $P_{\mathrm{top}}(X_{n_0}^{-}(T), \varphi_A) \ge 0 > -\infty$. Likewise, for any $L \ge 1$ and any $L$-periodic point $x \in X_{\mathrm{cas}}$, the trajectory $x$ takes at most $L$ distinct values and therefore belongs to $X_{\mathrm{cas}}^{(M_x)}$ for some finite $M_x$. Applying (48) to the $q$-fold period $q L$ ($q \ge 1$) gives $q \, S_L \varphi_A(x) = S_{q L} \varphi_A(x) \le 2 A \cdot 3^{M_x + 1} + q \sum_{k=0}^{L-1} \widetilde{\psi}(x_k)$; dividing by $q$ and letting $q \to \infty$ eliminates the boundary term completely and yields $S_L \varphi_A(x) \le \sum_{k=0}^{L-1} \widetilde{\psi}(x_k)$ uniformly over all $L$-periodic points $x \in X_{\mathrm{cas}}$, regardless of $M_x$. Summing over all $L$-periodic orbits with $x_0 = s$ gives $Z_L^{G}(X_{\mathrm{cas}}, \varphi_A, s) \le e^{c(A) L}$ and hence $P_G(X_{\mathrm{cas}}, \varphi_A) \le c(A)$.
+
+(4) Define the $3$-adic ruler configuration $x^{\mathrm{cas}}_j = \ell_{v_3(|2 j + 1|)}$ for $j \in \mathbb{Z}$. Observe that $2 j + 1$ is always a nonzero odd integer, and for every $j \in \mathbb{Z}$ and $m \in \mathbb{N}$, among the $3^{m+2}$ consecutive odd integers $2 (j - d) + 1$ ($1 \le d \le 3^{m+2}$) there is a unique multiple of $3^{m+2}$ (since $\gcd(2, 3^{m+2}) = 1$), at which $v_3(|2(j - d) + 1|) \ge m + 2 \ge m + 1$. Thus clause (i) holds at {\itshape every} coordinate $j \in \mathbb{Z}$, proving $x^{\mathrm{cas}} \in X_{\mathrm{cas}}$ without a single occurrence of $\mathtt{0}$. At $j = 0$ and $j = L = 3^{M+1}$ ($M \ge 1$), we have $v_3(1) = 0$ and $v_3(2 \cdot 3^{M+1} + 1) = 0$, so $x^{\mathrm{cas}}_0 = x^{\mathrm{cas}}_L = \ell_0$. As $k$ runs over $\{0, \dots, L - 1\}$, $2 k + 1 \bmod L$ runs bijectively over $\{0, \dots, L - 1\}$, and $v_3(2 k + 1) = v_3((2 k + 1) \bmod L)$ for every $k$ except the unique midpoint $k_0 = (L - 1)/2$ where $2 k_0 + 1 = L$ has $v_3(L) = M + 1$ in place of $u_M(0) = M$. Therefore Lemma 5.2 gives
+
+\begin{equation}
+S_{3^{M+1}} \varphi_A(x^{\mathrm{cas}})
+= 3^{M+1} \left( \frac{2}{3} A - \frac{5}{6} \right) + \frac{3}{2} - 1
+= 3^{M+1} \left( \frac{2}{3} A - \frac{5}{6} \right) + \frac{1}{2}, \tag{50}
+\end{equation}
+
+so $Z_{3^{M+1}}^{\mathrm{ret}}(X_{\mathrm{cas}}, \varphi_A, \ell_0) \ge \exp\bigl(3^{M+1} (\frac{2}{3} A - \frac{5}{6}) + \frac{1}{2}\bigr)$ for all $M \ge 1$, proving $P_G^{\mathrm{ret}}(X_{\mathrm{cas}}, \varphi_A) \ge \frac{2}{3} A - \frac{5}{6}$. Theorems 2.2 and 4.1 then give $P_G^{\mathrm{ret}}(X_{\mathrm{cas}}, \varphi_A) \le P_{\mathrm{top}}(X_{\mathrm{cas}}, \varphi_A) = P_{\mathrm{var}}(X_{\mathrm{cas}}, \varphi_A) < +\infty$ and existence of an equilibrium state (since $P_{\mathrm{var}}(X_{\mathrm{cas}}, \varphi_A) \ge 0 > -\infty$ via $\delta_{\mathtt{1}^{\mathbb{Z}}}$).
+
+(5) Given any forbidden presentation $F$ of $X_{\mathrm{cas}}$ and any $n \in \mathbb{N}$, pick $M \ge 1$ strictly larger than the level of every symbol $\ell_r$ occurring in $F(0), \dots, F(n - 1)$, set $P = 3^{M+1}$, and define the $P$-periodic configuration $x^{(M)}_j = \ell_{u_M(j \bmod P)}$. We claim $x^{(M)} \in X_n^{+}(F)$. Suppose some $F(i)$ ($i < n$) occurred at $j_0$ in $x^{(M)}$. By choice of $M$, $\ell_M$ does not appear in $F(i)$, so no index in $[j_0, j_0 + |F(i)|)$ is divisible by $P$. Splice the multiples of $P$ by defining
+
+\begin{equation}
+z_j = \begin{cases}
+\ell_{M + 1 + v_3(|2 (j / P) + 1|)} & \text{if } P \mid j, \\
+\ell_{v_3(j \bmod P)} & \text{if } P \nmid j.
+\end{cases} \tag{51}
+\end{equation}
+
+Then $z \in X_{\mathrm{cas}}$ (for $z_j = \ell_m$ with $m < M$, the unique multiple of $3^{m+2}$ in $[j - 3^{m+2}, j)$ has level $\ge m + 2$ in $z$ whether or not $P$ divides it; for $P \nmid j$, $m = v_3(j \bmod P) \le M$ and $j - (j \bmod P)$ is a multiple of $P$ at distance $< P \le 3^{m+2}$ with level $\ge M + 1 \ge m + 1$; for $P \mid j$, $m = M + 1 + s$ and the $3^{s+2}$ consecutive multiples of $P$ preceding $j$ lie within distance $P \cdot 3^{s+2} = 3^{m+2}$ and include one with $3^{s+1} \mid (2 q + 1)$, giving level $\ge M + 1 + s + 1 = m + 1$), and $z$ agrees with $x^{(M)}$ everywhere $P \nmid j$, so $F(i)$ occurs at $j_0$ in $z \in X_{\mathrm{cas}}$, a contradiction. Thus $x^{(M)} \in X_n^{+}(F)$ is $P$-periodic (hence all its $q P$-iterates are $q P$-periodic) with $x^{(M)}_0 = \ell_M$ and $S_{q P} \varphi_A(x^{(M)}) \ge q P \bigl(\frac{2}{3} A - \frac{5}{6}\bigr)$ by Lemma 5.2, proving $P_G(X_n^{+}(F), \varphi_A) \ge \frac{2}{3} A - \frac{5}{6}$. The identity $\inf_n P_{\mathrm{top}}(X_n^{+}(F), \varphi_A) = P_{\mathrm{var}}(X_{\mathrm{cas}}, \varphi_A)$ is Theorem 4.1.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 5.3} (\leandecl{cascadeShift\_\allowbreak{}arbitrarily\_\allowbreak{}large\_\allowbreak{}summable\_\allowbreak{}gap}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L8219}). {\itshape For every $G \in \mathbb{R}$, there exists $A \ge 2$ such that $P_G(X_n^{+}(F_{\mathrm{cas}}), \varphi_A) < +\infty$ for all $n \in \mathbb{N}$, and for every forbidden presentation $F$ and every transition presentation $(T, N)$ of $X_{\mathrm{cas}}$,}
+
+\begin{equation}
+\sup_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{-}(T), \varphi_A)
+\le \log(5/2)
+< \log(5/2) + \max(0, G) + 1
+\le \inf_{n \in \mathbb{N}} P_G(X_n^{+}(F), \varphi_A). \tag{52}
+\end{equation}
+
+\begin{proof}
+Set $A = \max\bigl(2,\ \frac{3}{2}(\log(5/2) + \max(0, G) + \frac{11}{6})\bigr)$ and apply Theorem 5.2, since $\frac{2}{3} A - \frac{5}{6} \ge \log(5/2) + \max(0, G) + 1$. Table 2 lists the numerical bounds and strict finite gaps for representative parameters $A \in [3, 100]$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Pressure separation for the one-symbol strongly exponentially summable potential $\varphi_A$ on $X_{\mathrm{cas}}$ (Theorems 5.2 and 5.3), rounded to ten decimal places. Here $\widetilde{Z}(A) = e^{-A} + 2 + e^{-2}/(1 - e^{-1})$ is the sharp Vitali upper-bound base from (49) (with $\log \widetilde{Z}(A)$ uniformly below $\log(5/2) = 0.9162907319$ for all $A \ge 2$), $\frac{2}{3} A - \frac{5}{6}$ is the universal lower bound on $P^{+}$, $P_G^{\mathrm{ret}}$, $P_{\mathrm{top}}$, and $P_{\mathrm{var}}$, $\Delta(A) = (\frac{2}{3} A - \frac{5}{6}) - \log(5/2)$ is the strict finite gap over $\log(5/2)$, and $Z_1(A) = e^{-10 A} + 1 + e^{A} + e^{-2}/(1 - e^{-1})$ is the one-symbol full-shift partition sum.}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$A$ & $\log \widetilde{Z}(A)$ & $\frac{2}{3} A - \frac{5}{6}$ & $\Delta(A)$ & $\log Z_1(A)$ \\
+\midrule
+$3$ & $0.8170820698$ & $1.1666666667$ & $0.2503759348$ & $3.0586898983$ \\
+$5$ & $0.7978833471$ & $2.5000000000$ & $1.5837092681$ & $5.0081472439$ \\
+$10$ & $0.7948652702$ & $5.8333333333$ & $4.9170426015$ & $10.0000551184$ \\
+$50$ & $0.7948447654$ & $32.5000000000$ & $31.5837092681$ & $50.0000000000$ \\
+$100$ & $0.7948447654$ & $65.8333333333$ & $64.9170426015$ & $100.0000000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{One-Symbol Dichotomy, Phase Transition, Past Dependence, and Main Disproof}
+
+\subsection{Sharp summability dichotomy and power-decay phase transition on the spacing shift}
+
+\par\medskip\noindent\textbf{Theorem 6.1} (\leandecl{renewalShift\_\allowbreak{}oneSymbol\_\allowbreak{}coincidence\_\allowbreak{}iff}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L8779}). {\itshape Let $\psi : \mathbb{N} \to \mathbb{R}$ be bounded above, write $\varphi(x) = \psi(x_0)$, and let $(T, N)$ be any transition presentation of $X_{\mathrm{ren}}$. Then}
+
+\begin{equation}
+\sup_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{-}(T), \varphi)
+= \inf_{n \in \mathbb{N}} P_G(X_n^{+}(F_{\mathrm{ren}}), \varphi)
+\iff \sum_{a=0}^{\infty} e^{\psi(a)} < +\infty. \tag{53}
+\end{equation}
+
+{\itshape When $\sum_{a=0}^{\infty} e^{\psi(a)} = +\infty$, one has $\sup_n P_{\mathrm{top}}(X_n^{-}(T), \varphi) < +\infty$ while $P_G(X_n^{+}(F), \varphi) = +\infty$ for every forbidden presentation $F$ of $X_{\mathrm{ren}}$ and every $n \in \mathbb{N}$.}
+
+\begin{proof}
+Set $w(a) = e^{\psi(a)} > 0$. If $\sum_{a=0}^{\infty} w(a) = +\infty$, pick $M_0 \in \mathbb{R}$ with $\psi(a) \le M_0$ for all $a$; then $\varphi \le M_0$ implies $P_{\mathrm{top}}(X_n^{-}(T), \varphi) \le M_0 + P_{\mathrm{top}}(X_n^{-}(T), 0) \le M_0 + \log 2 < +\infty$ by Theorem 3.5, whereas for every $F$ and $n$, the tail full shift $\{a : a \ge B_n\}^{\mathbb{Z}} \subseteq X_n^{+}(F)$ still has $\sum_{a \ge B_n} w(a) = +\infty$ and hence $P_G(X_n^{+}(F), \varphi) = +\infty$ as in Theorem 4.3.
+
+Conversely, suppose $Z = \sum_{a=0}^{\infty} w(a) < +\infty$ (note that we do {\itshape not} assume $\sum_{a=0}^{\infty} e^{t \psi(a)} < +\infty$ for any $t < 1$). For each $M \ge 1$, the finite Euler function $f_M(r) = \frac{w(0)}{r} + \sum_{m=0}^{M-1} \frac{w(0)^{m+1} w(m + 1)}{r^{m+2}}$ on $(w(0), +\infty)$ is continuous, strictly decreasing, diverges to $+\infty$ as $r \downarrow w(0)$, and satisfies $f_M(r) \le \frac{w(0)}{r} + \frac{Z - w(0)}{r} = \frac{Z}{r} < 1$ for $r > Z$, so it has a unique root $r_M \in (w(0), Z]$. Since $r_M$ is strictly increasing and bounded by $Z$, it converges to a limit $r_{*} \in (w(0), Z]$ solving the infinite Euler equation $\frac{w(0)}{r_{*}} + \sum_{m=0}^{\infty} \frac{w(0)^{m+1} w(m + 1)}{r_{*}^{m+2}} = 1$, and setting $p = \log r_{*}$ gives $P_{\mathrm{top}}(X_{\mathrm{ren}}^{(M)}, \varphi) = P_G(X_{\mathrm{ren}}^{(M)}, \varphi) = \log r_M \uparrow p$ by the weighted renewal analysis of Theorem 3.4, hence $\sup_n P_G(X_n^{-}(T), \varphi) \ge p$.
+
+To prove $\inf_n P_{\mathrm{top}}(X_n^{+}(F_{\mathrm{ren}}), \varphi) \le p$, fix any $\varepsilon > 0$ and put $\lambda = e^{p + \varepsilon} > r_{*}$ and $\mu = (r_{*} + \lambda)/2 \in (r_{*}, \lambda)$. Since $f_M(\mu) \le f_{\infty}(\mu) < 1$ for all $M$, the weighted renewal bound shows that on the relaxed shift $U_M$ of Theorem 3.9, the total weight of all length-$k$ words whose letters all lie in $\{0, \dots, M\}$ is at most $K_0 \mu^k$, where $K_0 = 1 + Z / (\mu - w(0))$ is {\itshape independent of $M$} (decomposing by the first positive entry $d < k$, with $\sum_{d=0}^{k-1} w(0)^d \mu^{k-1-d} = (\mu^k - w(0)^k)/(\mu - w(0))$). Now choose $M \ge 1$ so large that the residual tail $\tau_M = \sum_{a = M+1}^{\infty} w(a)$ satisfies $\tau_M \le (\lambda - \mu) / K_0$. Decomposing every $U_M$-admissible word $w$ of length $L$ at its {\itshape first} entry $w_k > M$ ($0 \le k < L$), the prefix $w_{0 \dots k-1}$ uses only $\{0, \dots, M\}$ and the suffix $w_{k+1 \dots L-1}$ is $U_M$-admissible of length $L - 1 - k$, yielding the renewal inequality
+
+\begin{equation}
+Z_L^{\mathrm{top}}(U_M, \varphi)
+\le K_0 \mu^L + \sum_{k=0}^{L-1} (K_0 \mu^k) \, \tau_M \, Z_{L - 1 - k}^{\mathrm{top}}(U_M,
+\varphi). \tag{54}
+\end{equation}
+
+Strong induction on $L$ immediately yields $Z_L^{\mathrm{top}}(U_M, \varphi) \le K_0 \lambda^L$ for all $L \ge 0$, since
+
+\begin{equation}
+K_0 \mu^L + K_0^2 \tau_M \sum_{k=0}^{L-1} \mu^k \lambda^{L - 1 - k}
+\le K_0 \mu^L + K_0 (\lambda - \mu) \frac{\lambda^L - \mu^L}{\lambda - \mu}
+= K_0 \lambda^L. \tag{55}
+\end{equation}
+
+For $n$ large enough that $X_n^{+}(F_{\mathrm{ren}}) \subseteq U_M$, this gives $P_{\mathrm{top}}(X_n^{+}(F_{\mathrm{ren}}),\allowbreak \varphi) \le \log \lambda = p + \varepsilon$. Since $\varepsilon > 0$ is arbitrary, $\inf_n P_{\mathrm{top}}(X_n^{+}(F_{\mathrm{ren}}),\allowbreak \varphi) \le p$, and Theorem 2.2 collapses the entire chain $\sup_n P_G(X_n^{-}(T),\allowbreak \varphi) = \sup_n P_{\mathrm{top}}(X_n^{-}(T),\allowbreak \varphi) = P_G(X_{\mathrm{ren}},\allowbreak \varphi) = P_G^{\mathrm{ret}}(X_{\mathrm{ren}},\allowbreak \varphi) = P_{\mathrm{top}}(X_{\mathrm{ren}},\allowbreak \varphi) = \inf_n P_G(X_n^{+}(F_{\mathrm{ren}}),\allowbreak \varphi) = \inf_n P_{\mathrm{top}}(X_n^{+}(F_{\mathrm{ren}}),\allowbreak \varphi) = p$.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 6.2} (\leandecl{renewalShift\_\allowbreak{}powerDecay\_\allowbreak{}phase\_\allowbreak{}transition}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L8818}). {\itshape For $s > 0$, define $\Phi_s(x) = 0$ if $x_0 = 0$ and $\Phi_s(x) = -s \log(1 + x_0)$ if $x_0 \ge 1$ (\leandecl{powerDecayPotential}), and let $(T, N)$ be any transition presentation of $X_{\mathrm{ren}}$. Then $\Phi_s$ is continuous, locally H\"older, and bounded above by $0$. For $0 < s \le 1$, $\sup_n P_{\mathrm{top}}(X_n^{-}(T), \Phi_s) < +\infty$ while $P_G(X_n^{+}(F), \Phi_s) = +\infty$ for all $n$ and every forbidden presentation $F$ (so $P^{-} \neq P^{+}$). For $s > 1$, $\Phi_s$ is strongly one-symbol summable and there exists $p_{*}(s) \in (0, \log 2)$ solving}
+
+\begin{equation}
+\sum_{m=0}^{\infty} (m + 2)^{-s} e^{-(m+2) p_{*}(s)} = 1 - e^{-p_{*}(s)} \tag{56}
+\end{equation}
+
+{\itshape such that $P^{-}(X_{\mathrm{ren}}, T, \Phi_s) = P^{+}(X_{\mathrm{ren}}, F_{\mathrm{ren}}, \Phi_s) = P_{\mathrm{var}}(X_{\mathrm{ren}}, \Phi_s) = p_{*}(s)$, and $(X_{\mathrm{ren}}, \Phi_s)$ possesses an equilibrium state.}
+
+\begin{proof}
+We have $e^{\Phi_s(x)} = 1$ for $x_0 = 0$ and $(x_0 + 1)^{-s}$ for $x_0 \ge 1$. By Cauchy dyadic condensation over blocks $[2^k, 2^{k+1})$, $\sum_{a=0}^{\infty} (a + 1)^{-q} < +\infty$ if and only if $q > 1$. For $0 < s \le 1$ the series diverges and Theorem 6.1 gives the divergence regime. For $s > 1$, take $t = \frac{1 + s}{2 s} \in (0, 1)$, so $t s = \frac{1 + s}{2} > 1$ and $\sum_{a=0}^{\infty} e^{t \psi_s(a)} < +\infty$, proving strong one-symbol summability. Theorems 4.2 and 6.1 then identify all pressures with $p_{*}(s) > 0$, satisfy (56) (since $w(0) = 1$ and $w(m + 1) = (m + 2)^{-s}$), supply an equilibrium state, and satisfy $p_{*}(s) < \log 2$ because $\sum_{m=0}^{\infty} (m + 2)^{-s} 2^{-(m+2)} < \sum_{m=0}^{\infty} 2^{-(m+2)} = \frac{1}{2} = 1 - 2^{-1}$ (as $(m + 2)^{-s} < 1$ for every $m \ge 0$). Table 3 illustrates $p_{*}(s)$ and the transition at $s = 1$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Phase transition at $s = 1$ for the power-decay one-symbol potential $\Phi_s$ on $X_{\mathrm{ren}}$ (Theorem 6.2), rounded to ten decimal places. Here $p_{*}(s)$ is the unique positive root of the renewal equation (56), which equals $P^{-}(X_{\mathrm{ren}}, T, \Phi_s)$ for all $s > 0$; the upper Gurevich pressure limit jumps from $+\infty$ for $0 < s \le 1$ to $p_{*}(s)$ (with an equilibrium state) for $s > 1$.}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$s$ & $p_{*}(s)$ & $\exp(p_{*}(s))$ & $P^{+}(X_{\mathrm{ren}}, F_{\mathrm{ren}}, \Phi_s)$ \\
+\midrule
+$0.50$ & $0.5707672821$ & $1.7696243317$ & $+\infty$ \\
+$1.00$ & $0.4586751454$ & $1.5819767069$ & $+\infty$ \\
+$1.25$ & $0.4070443612$ & $1.5023707511$ & $0.4070443612$ \\
+$1.50$ & $0.3586563927$ & $1.4314048758$ & $0.3586563927$ \\
+$2.00$ & $0.2724087136$ & $1.3131235831$ & $0.2724087136$ \\
+$3.00$ & $0.1448868939$ & $1.1559088225$ & $0.1448868939$ \\
+$5.00$ & $0.0347803687$ & $1.0353922793$ & $0.0347803687$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Past dependence of conditioned future pressure and standalone disproof}
+
+\par\medskip\noindent\textbf{Theorem 6.3} (\leandecl{renewalShift\_\allowbreak{}conditioned\_\allowbreak{}future\_\allowbreak{}past\_\allowbreak{}dependence}, at \leandecl{Mathoverflow187151.lean\#L8968}). {\itshape On the spacing shift $X_{\mathrm{ren}}$ at $\varphi = 0$, the conditioned future pressure satisfies $P_{\mathrm{fut}}(X_{\mathrm{ren}},\allowbreak 0,\allowbreak 0^{\mathbb{Z}}) = +\infty$, whereas for every $x \in X_{\mathrm{ren}}$ with $x_0 \ge 1$ one has $P_{\mathrm{fut}}(X_{\mathrm{ren}},\allowbreak 0,\allowbreak x) = \log 2$.}
+
+\begin{proof}
+For $x = 0^{\mathbb{Z}}$ and every $L \ge 1$, the infinitely many words $w^{(m)} = (m + 1) \, 0^{L-1}$ ($m \in \mathbb{N}$) each extend to the valid configuration $y \in X_{\mathrm{ren}}$ given by $y_1 = m + 1$ and $y_j = 0$ for all $j \neq 1$, which agrees with $0^{\mathbb{Z}}$ on $(-\infty, 0]$; hence $Z_L^{\mathrm{fut}}(X_{\mathrm{ren}}, 0, 0^{\mathbb{Z}}) = +\infty$ for every $L \ge 1$ and $P_{\mathrm{fut}}(X_{\mathrm{ren}}, 0, 0^{\mathbb{Z}}) = +\infty$. Conversely, fix any $x \in X_{\mathrm{ren}}$ with $x_0 \ge 1$ and any $L \ge 1$. A word $w \in \mathbb{N}^L$ extends $x|_{(-\infty, 0]}$ into $X_{\mathrm{ren}}$ (continuing by $0$'s for $j > L$) if and only if $w$ is a left-anchored spacing word of length $L$ in the sense of Theorem 3.3, because any $w_t > t$ ($0 \le t < L$) would require $y_{(1 + t) - (t + 1)} = y_0 = x_0$ to vanish, contradicting $x_0 \ge 1$. By (18), there are exactly $2^{L-1}$ such words, so $Z_L^{\mathrm{fut}}(X_{\mathrm{ren}}, 0, x) = 2^{L-1}$ for all $L \ge 1$ and $P_{\mathrm{fut}}(X_{\mathrm{ren}}, 0, x) = \lim_{L \to \infty} \frac{L - 1}{L} \log 2 = \log 2$.
+\end{proof}
+
+\par\medskip\noindent\textbf{Theorem 6.4} (\leandecl{mathoverflow\_\allowbreak{}187151}, \leandecl{Mathoverflow187151.\allowbreak{}lean\allowbreak\#L9089}). {\itshape It is false that for every countable nonempty discrete alphabet $\mathcal{A}$, every topologically mixing subshift $X \subseteq \mathcal{A}^{\mathbb{Z}}$, every forbidden presentation $F$ of $X$ whose upper shifts $X_n^{+}(F)$ are all topologically mixing, every strongly transition mixing transition presentation $(T, N)$ of $X$, and every continuous, locally H\"older, bounded-above potential $\varphi : \mathcal{A}^{\mathbb{Z}} \to \mathbb{R}$ such that $P_G(X_n^{+}(F), \varphi, a) = P_G(X_n^{+}(F), \varphi) < +\infty$ for all $n \in \mathbb{N}$ and $a \in \mathcal{A}$ and $P_{\mathrm{top}}(X_n^{-}(T), \varphi) > -\infty$ for some $n \in \mathbb{N}$, one has}
+
+\begin{equation}
+\sup_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{-}(T), \varphi)
+= \inf_{n \in \mathbb{N}} P_G(X_n^{+}(F), \varphi), \tag{57}
+\end{equation}
+
+{\itshape or equivalently that $P_{\mathrm{top}}(X_n^{-}(T), \varphi)$ and $P_G(X_n^{+}(F), \varphi)$ converge to a common limit in $\overline{\mathbb{R}}$ as $n \to \infty$.}
+
+\begin{proof}
+Specialize Theorems 5.1 and 5.2 to $\mathcal{A} = \mathcal{A}_{\mathrm{cas}}$ (countable via $\delta$, nonempty via $\mathtt{0}$), $X = X_{\mathrm{cas}}$, $F = F_{\mathrm{cas}}$, $T = T_{\mathrm{cas}}$, $N = N_{\mathrm{cas}}$, and $\varphi = \varphi_3$ ($A = 3$). Every structural, mixing, regularity, cylinder-independence, finiteness, and non-degeneracy hypothesis holds (and in addition $\varphi_3$ is one-symbol locally constant and strongly exponentially summable, with an equilibrium state on $X_{\mathrm{cas}}$). By Theorem 5.2(3) and (5), using $5/2 < e$ (as $e > 2.718 > 2.5$),
+
+\begin{equation}
+\sup_{n \in \mathbb{N}} P_{\mathrm{top}}(X_n^{-}(T_{\mathrm{cas}}), \varphi_3)
+\le \log(5/2) < 1 < \frac{7}{6} = \frac{2}{3} \cdot 3 - \frac{5}{6}
+\le \inf_{n \in \mathbb{N}} P_G(X_n^{+}(F_{\mathrm{cas}}), \varphi_3), \tag{58}
+\end{equation}
+
+so the two monotone limits (Theorem 2.2) exist, are both finite, and are strictly unequal in the Hausdorff space $\overline{\mathbb{R}}$.
+\end{proof}
+
+\subsection{Verification summary}
+
+All definitions, auxiliary lemmas, and Theorems 2.1--6.4 are machine-checked in Lean 4 against Mathlib in the accompanying formalization \leandecl{Mathoverflow187151}, using only the standard foundational principles of propositional extensionality, classical choice, and quotient soundness, with zero unproved assumptions.
+
+\begin{thebibliography}{99}
+
+\bibitem{r1} R. Bowen, {\itshape Equilibrium States and the Ergodic Theory of Anosov Diffeomorphisms}, Lecture Notes in Math., vol. 470, Springer-Verlag, Berlin--New York, 1975. \url{https://doi.org/10.1007/BFb0081279}
+
+\bibitem{r2} J. Buzzi, {\itshape Subshifts of quasi-finite type}, Invent. Math. \textbf{159} (2005), no. 2, 369--406. \url{https://doi.org/10.1007/s00222-004-0392-1}
+
+\bibitem{r3} V. Climenhaga, {\itshape Specification and towers in shift spaces}, Comm. Math. Phys. \textbf{364} (2018), no. 2, 441--504. \url{https://doi.org/10.1007/s00220-018-3265-y}
+
+\bibitem{r4} K. Falconer and T. Kempton, {\itshape Planar self-affine sets with equal Hausdorff, box and affinity dimensions}, Ergodic Theory Dynam. Systems \textbf{38} (2018), no. 4, 1369--1388. \url{https://doi.org/10.1017/etds.2016.74}
+
+\bibitem{r5} D. Fiebig and U.-R. Fiebig, {\itshape Topological boundaries for countable state Markov shifts}, Proc. London Math. Soc. (3) \textbf{70} (1995), no. 3, 625--643. \url{https://doi.org/10.1112/plms/s3-70.3.625}
+
+\bibitem{r6} B. M. Gurevich, {\itshape Topological entropy of enumerable Markov chains}, Soviet Math. Dokl. \textbf{10} (1969), 911--915.
+
+\bibitem{r7} B. M. Gurevich and S. V. Savchenko, {\itshape Thermodynamic formalism for countable symbolic Markov chains}, Russian Math. Surveys \textbf{53} (1998), no. 2, 245--344. \url{https://doi.org/10.1070/RM1998v053n02ABEH000017}
+
+\bibitem{r8} G. Iommi, C. Lacalle, and Y. Yayama, {\itshape Hidden Gibbs measures on shift spaces over countable alphabets}, Stoch. Dyn. \textbf{20} (2020), no. 4, 2050028. \url{https://doi.org/10.1142/S0219493720500288}
+
+\bibitem{r9} G. Iommi, M. Todd, and A. Velozo, {\itshape Escape of entropy for countable Markov shifts}, Adv. Math. \textbf{405} (2022), 108507. \url{https://doi.org/10.1016/j.aim.2022.108507}
+
+\bibitem{r10} Tom Kempton, {\itshape Thermodynamic formalism for suspension flows over countable Markov shifts}, Nonlinearity \textbf{24} (2011), no. 10, 2763--2775. \url{https://doi.org/10.1088/0951-7715/24/10/006}
+
+\bibitem{r11} Tom Kempton, {\itshape Approximating subshifts from below}, MathOverflow question 186812, November 11, 2014. \url{https://mathoverflow.net/questions/186812}
+
+\bibitem{r12} Tom Kempton, {\itshape Topological pressure for subshifts on a countable alphabet}, MathOverflow question 187151, November 14, 2014. \url{https://mathoverflow.net/questions/187151}
+
+\bibitem{r13} R. D. Mauldin and M. Urba\'nski, {\itshape Gibbs states on the symbolic space over an infinite alphabet}, Israel J. Math. \textbf{125} (2001), 93--130. \url{https://doi.org/10.1007/BF02773377}
+
+\bibitem{r14} R. D. Mauldin and M. Urba\'nski, {\itshape Graph Directed Markov Systems: Geometry and Dynamics of Limit Sets}, Cambridge Tracts in Math., vol. 148, Cambridge Univ. Press, Cambridge, 2003. \url{https://doi.org/10.1017/CBO9780511543050}
+
+\bibitem{r15} M. Misiurewicz, {\itshape A short proof of the variational principle for a $\mathbb{Z}_{+}^{N}$ action on a compact space}, Ast\'erisque \textbf{40} (1976), 147--157.
+
+\bibitem{r16} K. Petersen, {\itshape Chains, entropy, coding}, Ergodic Theory Dynam. Systems \textbf{6} (1986), no. 3, 415--448. \url{https://doi.org/10.1017/S014338570000359X}
+
+\bibitem{r17} D. Ruelle, {\itshape Thermodynamic Formalism: The Mathematical Structure of Equilibrium Statistical Mechanics}, 2nd ed., Cambridge Math. Lib., Cambridge Univ. Press, Cambridge, 2004. \url{https://doi.org/10.1017/CBO9780511617546}
+
+\bibitem{r18} I. A. Salama, {\itshape Topological entropy and recurrence of countable chains}, Pacific J. Math. \textbf{134} (1988), no. 2, 325--341. \url{https://doi.org/10.2140/pjm.1988.134.325}
+
+\bibitem{r19} O. M. Sarig, {\itshape Thermodynamic formalism for countable Markov shifts}, Ergodic Theory Dynam. Systems \textbf{19} (1999), no. 6, 1565--1593. \url{https://doi.org/10.1017/S0143385799146820}
+
+\bibitem{r20} O. M. Sarig, {\itshape Phase transitions for countable Markov shifts}, Comm. Math. Phys. \textbf{217} (2001), no. 3, 555--577. \url{https://doi.org/10.1007/s002200100367}
+
+\bibitem{r21} O. M. Sarig, {\itshape Existence of Gibbs measures for countable Markov shifts}, Proc. Amer. Math. Soc. \textbf{131} (2003), no. 6, 1751--1758. \url{https://doi.org/10.1090/S0002-9939-03-06927-2}
+
+\bibitem{r22} O. M. Sarig, {\itshape Thermodynamic formalism for countable Markov shifts}, in Hyperbolic Dynamics, Fluctuations and Large Deviations, Proc. Sympos. Pure Math., vol. 89, Amer. Math. Soc., Providence, RI, 2015, pp. 81--117. \url{https://doi.org/10.1090/pspum/089/01485}
+
+\bibitem{r23} P. Walters, {\itshape A variational principle for the pressure of continuous transformations}, Amer. J. Math. \textbf{97} (1975), no. 4, 937--971. \url{https://doi.org/10.2307/2373682}
+
+\bibitem{r24} P. Walters, {\itshape An Introduction to Ergodic Theory}, Grad. Texts in Math., vol. 79, Springer-Verlag, New York--Berlin, 1982. \url{https://doi.org/10.1007/978-1-4612-5775-2}
+
+\end{thebibliography}
+
+\end{document}
