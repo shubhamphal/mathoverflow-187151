@@ -1237,7 +1237,7 @@ private lemma a2 {α : Type*} [Countable α] [gM α]
   norm_num at this
  have o:∀ w:{w:e7 α//w.length=L},0<μ.real (dG w.1)→
    0<(dU X a w.1).toReal ∧ ∫ x in dG w.1,dH a L x ∂μ ≤ μ.real (dG w.1)*log (dU X a w.1).toReal:=by
-  intro w n;have k:dU X a w.1≠⊤:= fR t (jx w);have K:(X∩dG w.1).Nonempty:=by
+  intro w n;have k:dU X a w.1≠⊤:= fR t (by unfold dY;exact jx w);have K:(X∩dG w.1).Nonempty:=by
    by_contra q
    rw[Set.not_nonempty_iff_eq_empty] at q;have s:dG w.1⊆Xᶜ:=fun x y B=> Set.notMem_empty x (q▸⟨B,
     y⟩);have I:μ (dG w.1)=0:=jw s m.2.1;simp only[gL,I,j9,lt_self_iff_false] at n
@@ -1255,7 +1255,7 @@ private lemma a2 {α : Type*} [Countable α] [gM α]
   have B:=setIntegral_mono_ae_restrict (a0 m.2.2 A L).integrableOn (integrableOn_const (iQ μ _)) H
   rwa[setIntegral_const,jb] at B
  set Z:ℝ:=(dY X a L).toReal
- have j:0<Z:=eO (o v z).1 (ga t (jx v));have M:gi (dH a L) μ:=a0 m.2.2 A L
+ have j:0<Z:=eO (o v z).1 (ga t (by unfold dY;exact jx v));have M:gi (dH a L) μ:=a0 m.2.2 A L
  have g:HasSum (fun w:{w:e7 α//w.length=L}=> ∫ x in dG w.1,dH a L x ∂μ) ((L:ℝ)*∫ x,a x ∂μ):=by
   have p:=MeasureTheory.hasSum_integral_iUnion (fun w:{w:e7 α//w.length=L}=>ar w.1)
    (ay L) M.integrableOn
@@ -1356,7 +1356,7 @@ theorem variational_le_topPressure {α : Type*} [Countable α] [Nonempty α] [Me
    have q:ofReal (exp (dH φ f.1.length b))≤
      dU X φ f.1:=
     gT b l (il (aw b 0 L) f7)
-   have u:0<dY X φ L:=eO (io.mpr (eE _)) (q.trans (jx f));exact u.ne' B
+   have u:0<dY X φ L:=eO (io.mpr (eE _)) (q.trans (by unfold dY;exact jx f));exact u.ne' B
   simp only[erealLogDiv,o,a L,↓reduceIte,fI];exact(add_le_add_left k _).trans t
  refine⟨g,fx fun μ=>fx fun⟨d,h⟩=>(g μ d h).2,e⟩
 private abbrev mJ:=@variational_le_topPressure
@@ -6869,7 +6869,7 @@ private lemma dn : ei d0 d5 := by
       rw[eC,eH (d.le)] at p;simpa only[d,fO,ip] using p
      have c:dh x (b+((3^(m+2):ℕ):ℤ)) m=w:=
       fa (by simp[dh,d]) fun k v t=>by
-       rw[dj _ _ _ k (by rwa[d] at t)];have q:k<w.length:=by rwa[di] at v
+       rw[dj _ _ _ k (by rwa[d] at t)];have q:k<w.length:=by rwa[di,←d] at v
        have p:=a ⟨k,by
         rw[eK,e8];exact Nat.lt_succ_of_lt q⟩
        rw[eC,eF q] at p;have C:k<3^(m+2):=by rwa[d] at q
@@ -8202,7 +8202,7 @@ theorem cascadeShift_oneSymbol_summable_disproof [TopologicalSpace CascadeSym]
   let R:{x:ℤ→e5//x∈dM F n∧dP^[Q*P] x=x∧x 0=.level M}:=⟨p,np,G,by simp[p]⟩
   have hf:ofReal (exp (((Q*P:ℕ):ℝ)*B))≤
     dR (dM F n) φ (.level M) (Q*P):=
-   (eM (f8.mpr O)).trans (jx R)
+   (eM (f8.mpr O)).trans (by dsimp[gurevichPartition];exact jx R)
   rcases J with⟨s,I,hs⟩
   have K:dR (dM F n) φ (.level M) (Q*P)≠⊤:= fR fz ((bh _ φ _ hy).trans (aW _ I hs _))
   have hj:dR (dM F n) φ (.level M) (Q*P)≠0:=(eO (io.mpr (eE _)) hf).ne'
